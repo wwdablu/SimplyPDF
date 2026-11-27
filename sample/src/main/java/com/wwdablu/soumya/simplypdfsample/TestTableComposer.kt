@@ -148,6 +148,27 @@ class TestTableComposer(context: Context) : CommonActions(context) {
             }, halfWidth))
         })
 
+        // Uneven cell margins: the image should sit 40px in from the cell's side borders
+        rows.add(LinkedList<Cell>().apply {
+            add(ImageCell(redBmp, ImageProperties(), halfWidth).apply {
+                xMargin = 40
+                yMargin = 4
+            })
+            add(TextCell("Red bitmap, start aligned, xMargin 40, yMargin 4", TextProperties().apply {
+                textSize = 16 }, halfWidth))
+        })
+
+        rows.add(LinkedList<Cell>().apply {
+            add(ImageCell(redBmp, ImageProperties().apply { alignment = Composer.Alignment.END }, halfWidth).apply {
+                xMargin = 40
+                yMargin = 4
+            })
+            add(TextCell("Red bitmap, end aligned, xMargin 40, yMargin 4", TextProperties().apply {
+                alignment = Layout.Alignment.ALIGN_OPPOSITE
+                textSize = 16
+            }, halfWidth))
+        })
+
         val greenBmp = Bitmap.createBitmap(simplyPdfDocument.usablePageWidth,
             500, Bitmap.Config.RGB_565).apply {
             eraseColor(Color.GREEN)

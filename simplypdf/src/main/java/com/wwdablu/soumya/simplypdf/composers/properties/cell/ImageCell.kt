@@ -23,7 +23,7 @@ class ImageCell(private val bitmap: Bitmap,
 
     override fun render(xTranslate: Int): Boolean {
         if(!isDocumentSet()) return false
-        simplyPdfDocument.image.drawBitmap(bitmap, properties, yMargin, xMargin,
+        simplyPdfDocument.image.drawBitmap(bitmap, properties, xMargin, yMargin,
             xTranslate, this)
         return true
     }

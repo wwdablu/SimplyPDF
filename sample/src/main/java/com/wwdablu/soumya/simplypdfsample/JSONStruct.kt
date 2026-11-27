@@ -136,6 +136,52 @@ object JSONStruct {
                         "width" : 1,
                         "color" : "#000000"
                     }
+                },
+                {
+                    "type" : "space",
+                    "height" : 25
+                },
+                {
+                    "type" : "text",
+                    "content" : "Cell widths in percent of the page width",
+                    "properties" : {
+                        "size" : 16,
+                        "color" : "#000000"
+                    }
+                },
+                {
+                    "type" : "table",
+                    "contents" : [
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "30%", "width" : 30, "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "70%", "width" : 70, "properties" : { "size" : 16 } }
+                            ]
+                        },
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "40%", "width" : 40, "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "60%", "width" : 60, "properties" : { "size" : 16 } }
+                            ]
+                        },
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "25%", "width" : 25, "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "25%", "width" : 25, "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "50%", "width" : 50, "properties" : { "size" : 16 } }
+                            ]
+                        },
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "60%", "width" : 60, "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "40%", "width" : 40, "properties" : { "size" : 16 } }
+                            ]
+                        }
+                    ],
+                    "properties" : {
+                        "width" : 1,
+                        "color" : "#000000"
+                    }
                 }
             ]
         }

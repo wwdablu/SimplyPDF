@@ -5,4 +5,13 @@
     <string name="test_table_composer">Test Table Composer</string>
     <string name="test_with_json_payload">Test with JSON Payload</string>
     <string name="test_page_setup">Test Page Setup</string>
+    <string name="metadata_heading">PDF metadata</string>
+    <string name="metadata_description">Fields left empty are not written. The producer defaults to SimplyPDF and its version.</string>
+    <string name="metadata_title">Title</string>
+    <string name="metadata_author">Author</string>
+    <string name="metadata_subject">Subject</string>
+    <string name="metadata_keywords">Keywords, separated by commas</string>
+    <string name="metadata_creator">Creator (the app that created the PDF)</string>
+    <string name="metadata_producer">Producer</string>
+    <string name="test_metadata">Generate PDF with metadata</string>
 </resources>

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
     tools:context=".MainActivity">
+
+<androidx.appcompat.widget.LinearLayoutCompat
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
 
     <androidx.appcompat.widget.AppCompatButton
         android:layout_width="match_parent"
@@ -51,4 +55,74 @@
         android:text="@string/test_page_setup"
         />
 
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="24dp"
+        android:text="@string/metadata_heading"
+        android:textAppearance="@style/TextAppearance.AppCompat.Medium" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/metadata_description" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/edit_metadata_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/metadata_title"
+        android:importantForAutofill="no"
+        android:inputType="text" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/edit_metadata_author"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/metadata_author"
+        android:importantForAutofill="no"
+        android:inputType="text|textPersonName" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/edit_metadata_subject"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/metadata_subject"
+        android:importantForAutofill="no"
+        android:inputType="text" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/edit_metadata_keywords"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/metadata_keywords"
+        android:importantForAutofill="no"
+        android:inputType="text" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/edit_metadata_creator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/metadata_creator"
+        android:importantForAutofill="no"
+        android:inputType="text" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/edit_metadata_producer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/metadata_producer"
+        android:importantForAutofill="no"
+        android:inputType="text" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_test_metadata"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAllCaps="false"
+        android:text="@string/test_metadata" />
+
 </androidx.appcompat.widget.LinearLayoutCompat>
+
+</ScrollView>

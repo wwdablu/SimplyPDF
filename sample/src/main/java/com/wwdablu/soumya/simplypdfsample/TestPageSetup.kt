@@ -17,6 +17,7 @@ import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.Cell
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.TextCell
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
+import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.document.Margin
 import com.wwdablu.soumya.simplypdf.document.PageHeader
 import java.io.File
@@ -37,6 +38,14 @@ class TestPageSetup(context: Context) : CommonActions(context) {
             .margin(Margin(startMargin.toUInt(), topMargin.toUInt(), endMargin.toUInt(), bottomMargin.toUInt()))
             .paperOrientation(DocumentInfo.Orientation.PORTRAIT)
             .firstPageBackgroundColor(Color.parseColor("#C8C8C8"))
+            .metadata(DocumentMetadata().apply {
+                title = "SimplyPDF page setup sample"
+                author = "Soumya Kanti Kar"
+                subject = "Margins, page background and page headers"
+                keywords = listOf("SimplyPDF", "page setup", "margins")
+                // The producer defaults to "SimplyPDF <version>" and can be overridden
+                producer = "SimplyPDF sample (custom producer)"
+            })
             .pageModifier(PageHeader(LinkedList<Cell>().apply {
                 add(TextCell("PDF Generated Using SimplyPDF", TextProperties().apply {
                     textSize = 24

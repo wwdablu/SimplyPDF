@@ -8,6 +8,7 @@ import android.text.TextPaint
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.Cell
+import kotlin.math.ceil
 
 const val BULLET_SPACING = 10
 const val BOTTOM_SPACING = 5
@@ -54,33 +55,23 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
               cell: Cell?,
               performDraw: Boolean) : Int {
 
-        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor(properties.textColor)
-            textSize = properties.textSize.toFloat()
-            typeface = properties.typeface
-        }
+        val textPaint = createTextPaint(properties)
 
-        var widthAdjustForProperties = 0
+        val widthAdjustForProperties = bulletWidth(properties, textPaint)
         var bulletMarker: StaticLayout? = null
         val isCellContent: Boolean = cell != null
 
-        if (properties.bulletSymbol?.let { it.isNotBlank() && it.isNotEmpty() } == true) {
+        if (hasBullet(properties)) {
             bulletMarker = StaticLayout.Builder.obtain(properties.getBulletSymbol(), 0, 0, textPaint,
                 simplyPdfDocument.usablePageWidth)
                 .setText(properties.getBulletSymbol())
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                 .setIncludePad(false)
                 .build()
-
-            widthAdjustForProperties += (textPaint.measureText(properties.bulletSymbol) + BULLET_SPACING).toInt()
         }
 
-        val staticLayout = StaticLayout.Builder.obtain(text, 0, 0, textPaint,
+        val staticLayout = buildTextLayout(text, properties, textPaint,
             pageWidth - widthAdjustForProperties - (xMargin * 2))
-            .setText(text)
-            .setAlignment(properties.alignment ?: Layout.Alignment.ALIGN_NORMAL)
-            .setIncludePad(false)
-            .build()
 
         val textLineSpacing = getTopSpacing(if (isCellContent) 0 else DEFAULT_SPACING)
         if (performDraw && !canFitContentInPage(textLineSpacing + staticLayout.height)) {
@@ -136,17 +127,8 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
                         yShift: Int = 0
     ) : Int {
 
-        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor(properties.textColor)
-            textSize = properties.textSize.toFloat()
-            typeface = properties.typeface
-        }
-
-        val staticLayout = StaticLayout.Builder.obtain(text, 0, 0, textPaint, pageWidth)
-            .setText(text)
-            .setAlignment(properties.alignment ?: Layout.Alignment.ALIGN_NORMAL)
-            .setIncludePad(false)
-            .build()
+        val textPaint = createTextPaint(properties)
+        val staticLayout = buildTextLayout(text, properties, textPaint, pageWidth)
 
         pageCanvas.save()
         pageCanvas.translate(xShift.toFloat(), yShift.toFloat())
@@ -158,6 +140,61 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         pageCanvas.restore()
         return staticLayout.height
     }
+
+    /**
+     * Measures the width the text actually occupies when laid out the same way [write] lays it
+     * out: the widest line, plus the bullet marker if one is set. Never more than the width
+     * available to the text.
+     *
+     * @param text Text to measure
+     * @param properties TextProperties to use
+     * @param pageWidth Width to consider when rendering the text
+     * @param xMargin Margin to be provided on the X-axis on both the sides
+     */
+    internal fun measureContentWidth(text: String,
+                                     properties: TextProperties,
+                                     pageWidth: Int,
+                                     xMargin: Int) : Int {
+
+        val textPaint = createTextPaint(properties)
+        val bulletWidth = bulletWidth(properties, textPaint)
+        val availableWidth = pageWidth - bulletWidth - (xMargin * 2)
+        val staticLayout = buildTextLayout(text, properties, textPaint, availableWidth)
+
+        var widestLine = 0f
+        for (line in 0 until staticLayout.lineCount) {
+            widestLine = widestLine.coerceAtLeast(staticLayout.getLineWidth(line))
+        }
+
+        return bulletWidth + ceil(widestLine).toInt().coerceAtMost(availableWidth)
+    }
+
+    private fun createTextPaint(properties: TextProperties) : TextPaint =
+        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(properties.textColor)
+            textSize = properties.textSize.toFloat()
+            typeface = properties.typeface
+        }
+
+    private fun hasBullet(properties: TextProperties) : Boolean =
+        properties.bulletSymbol?.isNotBlank() == true
+
+    private fun bulletWidth(properties: TextProperties, textPaint: TextPaint) : Int =
+        if (hasBullet(properties)) {
+            (textPaint.measureText(properties.getBulletSymbol()) + BULLET_SPACING).toInt()
+        } else {
+            0
+        }
+
+    private fun buildTextLayout(text: String,
+                                properties: TextProperties,
+                                textPaint: TextPaint,
+                                width: Int) : StaticLayout =
+        StaticLayout.Builder.obtain(text, 0, 0, textPaint, width)
+            .setText(text)
+            .setAlignment(properties.alignment ?: Layout.Alignment.ALIGN_NORMAL)
+            .setIncludePad(false)
+            .build()
 
     private fun setTextPaintProperties(textPaint: TextPaint, flag: Int, enable: Boolean) {
         if (enable) {

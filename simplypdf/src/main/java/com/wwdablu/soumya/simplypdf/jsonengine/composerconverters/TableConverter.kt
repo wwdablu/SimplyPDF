@@ -25,12 +25,13 @@ internal class TableConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCo
 
         //Generate the cell information
         val rowList: MutableList<List<Cell>> = ArrayList()
-        val rowArray = composeJsonObject.getJSONArray(Node.COMPOSER_TABLE_CONTENTS)
+        //A missing contents or row array is treated as empty
+        val rowArray = composeJsonObject.optJSONArray(Node.COMPOSER_TABLE_CONTENTS) ?: return
         val rowCount = rowArray.length()
         for (rowIndex in 0 until rowCount) {
-            val rowObject = rowArray.getJSONObject(rowIndex)
-            val columnArray = rowObject.getJSONArray(Node.COMPOSER_TABLE_ROW)
-            val colObjects = (0 until columnArray.length()).map { columnArray.getJSONObject(it) }
+            val rowObject = rowArray.optJSONObject(rowIndex) ?: continue
+            val columnArray = rowObject.optJSONArray(Node.COMPOSER_TABLE_ROW) ?: continue
+            val colObjects = (0 until columnArray.length()).mapNotNull { columnArray.optJSONObject(it) }
 
             //Widths of a row are resolved together so that the row never exceeds the page
             val widths = composer.resolveRowWidths(colObjects.map { widthPercent(it) })

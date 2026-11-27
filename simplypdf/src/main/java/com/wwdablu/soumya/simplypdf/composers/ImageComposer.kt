@@ -8,9 +8,7 @@ import com.bumptech.glide.Glide
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
 import com.wwdablu.soumya.simplypdf.composers.properties.ImageProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.Cell
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 class ImageComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPdfDocument) {
@@ -33,7 +31,10 @@ class ImageComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyP
     }
 
     /**
-     * Load an image from an URL and then add it to the document
+     * Load an image from an URL and then add it to the document. The image is downloaded on the
+     * IO dispatcher, so the calling thread is not blocked while it loads. It is drawn once the
+     * download completes, before this function returns, so content written after it still
+     * appears after the image.
      *
      * @param url URL to the image
      * @param context Context of either application or activity
@@ -41,17 +42,14 @@ class ImageComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyP
      * @param xMargin Margin to be provided on the X-axis
      * @param yMargin Margin to be provided on the Y-axis
      */
-    @JvmOverloads
-    fun drawFromUrl(url: String, context: Context, properties: ImageProperties, xMargin: Int = 0, yMargin: Int = 0) {
+    suspend fun drawFromUrl(url: String, context: Context, properties: ImageProperties, xMargin: Int = 0, yMargin: Int = 0) {
 
-        val bitmap  = runBlocking {
-            withContext(CoroutineScope(Dispatchers.IO).coroutineContext) {
-                Glide.with(context)
-                    .asBitmap()
-                    .load(url)
-                    .submit()
-                    .get()
-            }
+        val bitmap = withContext(Dispatchers.IO) {
+            Glide.with(context)
+                .asBitmap()
+                .load(url)
+                .submit()
+                .get()
         }
 
         drawBitmap(bitmap, properties, xMargin, yMargin, 0, null)
@@ -79,15 +77,23 @@ class ImageComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyP
             return
         }
 
-        var bitmap = bmp
         val bmpSpacing = getTopSpacing(DEFAULT_SPACING)
         val isCellContent: Boolean = cell != null
 
-        bitmap = if(cell == null) {
-            scaleIfNeeded(bitmap, simplyPdfDocument.usablePageWidth)
+        val availableWidth = if(cell == null) {
+            simplyPdfDocument.usablePageWidth
         } else {
-            scaleIfNeeded(bitmap, cell.getCellWidth() - (xMargin * 2))
+            cell.getCellWidth() - (xMargin * 2)
         }
+
+        //No room for the bitmap, for example a cell narrower than its margins, or a bitmap so
+        //flat that it would be shrunk to nothing: draw nothing
+        val scaledSize = getScaledDimension(bmp, availableWidth)
+        if (scaledSize.first <= 0 || scaledSize.second <= 0) {
+            return
+        }
+
+        val bitmap = scaleIfNeeded(bmp, availableWidth)
 
         val xTranslate = if(cell == null) {
             alignmentTranslationX(properties.alignment, bitmap.width)
@@ -119,6 +125,9 @@ class ImageComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyP
     }
 
     internal fun getScaledDimension(bitmap: Bitmap, toWidth: Int) : Pair<Int, Int> {
+
+        //No room at all
+        if(toWidth <= 0) return Pair(0, 0)
 
         //Check whether the original bitmap is within the bounds needed
         if(bitmap.width <= toWidth) return Pair(bitmap.width, bitmap.height)

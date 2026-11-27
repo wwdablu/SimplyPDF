@@ -13,9 +13,12 @@ abstract class Composer(protected val simplyPdfDocument: SimplyPdfDocument) {
 
     val composerName: String = this::class.java.simpleName
 
+    /**
+     * Spacing used by [insertEmptyLine]. A negative value resets it to [DEFAULT_SPACING].
+     */
     var spacing: Int = DEFAULT_SPACING
         set(spacing) {
-            if (spacing <= -1) field = DEFAULT_SPACING
+            field = if (spacing < 0) DEFAULT_SPACING else spacing
         }
 
     abstract fun getTypeHandler() : String

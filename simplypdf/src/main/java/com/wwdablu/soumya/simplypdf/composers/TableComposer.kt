@@ -30,6 +30,9 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
             return
         }
 
+        //Cells need the document to resolve their size, such as MATCH_PARENT
+        rows.forEach { row -> row.forEach { it.setDocument(simplyPdfDocument) } }
+
         var largestHeight: Int
         var rowIndex = 0
         val rowCount = rows.size
@@ -214,22 +217,12 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                 rowIndex == rowCount - 1
     }
 
-    private fun getMaxWidth(cellList: List<List<Cell>>) : Int {
-
-        var maxWidth = 0
-
-        cellList.forEach { row ->
-
-            var width = 0
-            row.forEach { item ->
-                width += item.width
-            }
-
-            if(width > maxWidth) {
-                maxWidth = width
-            }
-        }
-
-        return maxWidth
+    /**
+     * Width of the widest row, using the resolved width of each cell so that MATCH_PARENT counts
+     * as the usable page width. Summed as a Long so that wide rows cannot overflow.
+     */
+    internal fun getMaxWidth(cellList: List<List<Cell>>) : Int {
+        val maxWidth = cellList.maxOfOrNull { row -> row.sumOf { it.getCellWidth().toLong() } } ?: 0L
+        return maxWidth.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 }

@@ -1,119 +1,132 @@
 {
-  "contents" : [
-    {
-      "type" : "text",
-      "content" : "SimplyPdf developer, Soumya Kanti Kar",
-      "properties" : {
-        "size" : 24,
-        "color" : "#000000",
-        "underline" : true,
-        "strikethrough" : false
-      }
-    },
-    {
-      "type" : "image",
-      "imageurl" : "https://avatars0.githubusercontent.com/u/28639189?s=400&u=bd9a720624781e17b9caaa1489345274c07566ac&v=4"
-    },
-    {
-      "type" : "shape",
-      "shape" : "circle",
-      "radius" : 50,
-      "properties" : {
-        "linecolor" : "#000000",
-        "linewidth" : 1,
-        "shouldfill" : true
-      }
-    },
-    {
-      "type" : "shape",
-      "shape" : "box",
-      "width" : 100,
-      "height" : 50,
-      "properties" : {
-        "linecolor" : "#000000",
-        "linewidth" : 1,
-        "shouldfill" : true
-      }
-    },
-    {
-      "type" : "newpage"
-    },
-    {
-      "type" : "shape",
-      "shape" : "freeform",
-      "points" : [
+    "page" : [
         {
-          "line" : [0,0]
-        },
-        {
-          "line" : [100, 0]
-        },
-        {
-          "line" : [100,100]
-        },
-        {
-          "line" : [0,0]
-        }
-      ],
-      "properties" : {
-        "linecolor" : "#FF0000",
-        "linewidth" : 4,
-        "shouldfill" : true
-      }
-    },
-    {
-      "type" : "space",
-      "height" : 25
-    },
-    {
-      "type" : "table",
-      "contents" : [
-        {
-          "row" : [
-            {
-              "type" : "text",
-              "content" : "Version",
-              "width" : 50,
-              "properties" : {
-                "size" : 12,
-                "color" : "#000000",
-                "underline" : false,
-                "strikethrough" : false
-              }
+            "type" : "setup",
+            "margin" : {
+                "start" : 125,
+                "top" : 125,
+                "end" : 125,
+                "bottom" : 125
             },
-            {
-              "type" : "text",
-              "content" : "1.1.0",
-              "width" : 50,
-              "properties" : {
-                "size" : 12,
-                "color" : "#000000",
-                "underline" : false,
-                "strikethrough" : false
-              }
-            }
-          ]
+            "backgroundcolor" : "#C8C8C8"
         },
         {
-          "row" : [
-            {
-              "type" : "text",
-              "content" : "Source code is available in GitHub",
-              "width" : 100,
-              "properties" : {
-                "size" : 18,
-                "color" : "#0000FF",
-                "underline" : false,
-                "strikethrough" : false
-              }
-            }
-          ]
+            "type" : "header",
+            "contents" : [
+                {
+                    "type" : "text",
+                    "content" : "Simplypdf",
+                    "properties" : {
+                        "size" : 24,
+                        "color" : "#000000",
+                        "underline" : false,
+                        "strikethrough" : false,
+                        "alignment" : "ALIGN_CENTER"
+                    }
+                },
+                {
+                    "type" : "text",
+                    "content" : "Version 2.0",
+                    "properties" : {
+                        "size" : 20,
+                        "color" : "#000000",
+                        "underline" : true,
+                        "strikethrough" : false,
+                        "alignment" : "ALIGN_CENTER"
+                    }
+                }
+            ]
         }
-      ],
-      "properties" : {
-        "width" : 1,
-        "color" : "#000000"
-      }
-    }
-  ]
+    ],
+    "contents" : [
+        {
+            "type" : "text",
+            "content" : "Simplypdf developed by Soumya Kanti Kar",
+            "properties" : {
+                "size" : 24,
+                "color" : "#000000",
+                "underline" : true,
+                "strikethrough" : false
+            }
+        },
+        {
+            "type" : "image",
+            "source" : "https://avatars0.githubusercontent.com/u/28639189?s=400&u=bd9a720624781e17b9caaa1489345274c07566ac&v=4"
+        },
+        {
+            "type" : "text",
+            "content" : "Source code published in GitHub",
+            "properties" : {
+                "size" : 20,
+                "color" : "#000000",
+                "underline" : true,
+                "strikethrough" : false
+            }
+        },
+        {
+            "type" : "newpage"
+        },
+        {
+            "type" : "space",
+            "height" : 125
+        },
+        {
+            "type" : "table",
+            "contents" : [
+                {
+                    "row" : [
+                        {
+                            "type" : "text",
+                            "content" : "Version",
+                            "width" : 50,
+                            "properties" : {
+                                "size" : 24,
+                                "color" : "#000000",
+                                "underline" : true,
+                                "strikethrough" : false
+                            }
+                        },
+                        {
+                            "type" : "text",
+                            "content" : "2.0.0",
+                            "width" : 50,
+                            "properties" : {
+                                "size" : 24,
+                                "color" : "#000000",
+                                "underline" : true,
+                                "strikethrough" : false
+                            }
+                        }
+                    ]
+                },
+                {
+                    "row" : [
+                        {
+                            "type" : "text",
+                            "content" : "Source Code Available in GitHub",
+                            "width" : 100,
+                            "properties" : {
+                                "size" : 24,
+                                "color" : "#000000",
+                                "underline" : true,
+                                "strikethrough" : false
+                            }
+                        }
+                    ]
+                },
+                {
+                    "row" : [
+                        {
+                            "type" : "image",
+                            "source" : "https://avatars0.githubusercontent.com/u/28639189?s=400&u=bd9a720624781e17b9caaa1489345274c07566ac&v=4"
+                        }
+                    ]
+                }
+            ],
+            "properties" : {
+                "width" : 1,
+                "color" : "#000000"
+            }
+        }
+    ]
 }

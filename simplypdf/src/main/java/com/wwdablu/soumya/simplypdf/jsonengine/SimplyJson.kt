@@ -47,22 +47,15 @@ internal class SimplyJson(private val context: Context, private val payload: Str
                              pageConverters: List<PageConverter>? = null,
                              composerConverters: List<ComposerConverter>? = null) {
 
-        val contentArray: JSONArray? = JSONObject(payload).getJSONArray(Node.PAGE)
-        if (contentArray == null || contentArray.length() == 0) {
-            return
+        //Use the page setup if the payload has one, otherwise build with the default setup
+        val setup = jsonObjects(Node.PAGE).firstOrNull { typeOf(it) == Node.TYPE_PAGE_SETUP }
+        val document = if (setup != null) {
+            SetupHandler(pdfBuilder, setup.toString()).apply()
+        } else {
+            pdfBuilder.build()
         }
 
-        for(index in 0 until contentArray.length()) {
-            if((contentArray.getJSONObject(index).has(Node.TYPE)) &&
-                (contentArray.getJSONObject(index).getString(Node.TYPE).lowercase() == Node.TYPE_PAGE_SETUP)) {
-
-                generateWith(SetupHandler(pdfBuilder, contentArray.getJSONObject(index).toString())
-                    .apply(), pageConverters, composerConverters)
-                return
-            }
-        }
-
-        generateWith(pdfBuilder.build(), pageConverters, composerConverters)
+        generateWith(document, pageConverters, composerConverters)
     }
 
     @JvmOverloads
@@ -88,32 +81,29 @@ internal class SimplyJson(private val context: Context, private val payload: Str
     }
 
     private fun parsePagePayload() {
-
-        val contentArray: JSONArray? = JSONObject(payload).getJSONArray(Node.PAGE)
-        if (contentArray == null || contentArray.length() == 0) {
-            return
-        }
-
-        for (index in 0 until contentArray.length()) {
-            val compose: JSONObject = contentArray.getJSONObject(index) ?: continue
-            pageConverters[compose.getString(Node.TYPE).lowercase()]?.generate(compose)
+        jsonObjects(Node.PAGE).forEach { compose ->
+            pageConverters[typeOf(compose)]?.generate(compose)
         }
     }
 
     private fun parseContentPayload() {
-
-        val contentArray: JSONArray? = JSONObject(payload).getJSONArray(Node.CONTENTS)
-        if (contentArray == null || contentArray.length() == 0) {
-            return
-        }
-
-        for (index in 0 until contentArray.length()) {
-            val compose: JSONObject = contentArray.getJSONObject(index) ?: continue
-
-            val type = compose.getString(Node.TYPE).lowercase()
-            if(composerConverters.containsKey(type)) {
-                composerConverters[type]?.generate(compose)
-            }
+        jsonObjects(Node.CONTENTS).forEach { compose ->
+            composerConverters[typeOf(compose)]?.generate(compose)
         }
     }
+
+    /**
+     * The objects of the given top level array of the payload. A missing array, or an entry in
+     * it that is not an object, is treated as empty rather than as an error.
+     */
+    private fun jsonObjects(arrayName: String): List<JSONObject> {
+        val array: JSONArray = JSONObject(payload).optJSONArray(arrayName) ?: return emptyList()
+        return (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+    }
+
+    /**
+     * The type of the entry in lower case, or an empty string when it has none so that no
+     * converter matches it.
+     */
+    private fun typeOf(compose: JSONObject): String = compose.optString(Node.TYPE).lowercase()
 }

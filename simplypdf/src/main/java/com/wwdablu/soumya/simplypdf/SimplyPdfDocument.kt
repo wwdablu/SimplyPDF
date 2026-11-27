@@ -90,16 +90,23 @@ class SimplyPdfDocument internal constructor(
     }
 
     /**
-     * Complete all the tasks and write the PDF to the location provided.
+     * Complete all the tasks and write the PDF to the location provided. The output file and the
+     * underlying PDF document are always closed, even if writing fails, and the document cannot
+     * be used afterwards.
+     *
+     * @return true if the PDF was written, false if writing failed or finish was already called
      */
     suspend fun finish() : Boolean {
         return withContext(Dispatchers.IO) {
             val result = runCatching {
                 ensureNotFinished()
-                pdfDocument.finishPage(currentPage)
-                pdfDocument.writeTo(FileOutputStream(document))
-                pdfDocument.close()
-                finished = true
+                try {
+                    pdfDocument.finishPage(currentPage)
+                    FileOutputStream(document).use { pdfDocument.writeTo(it) }
+                } finally {
+                    pdfDocument.close()
+                    finished = true
+                }
             }
             result.isSuccess
         }

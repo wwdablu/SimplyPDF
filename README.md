@@ -43,7 +43,6 @@ Following are the methods provided by the SimplyPdfDocument for use.
 | finish()                                                | Completes all the rendering and saves the PDF file. |
 | text                                                    | Access the default text composer |
 | image                                                   | Access the default image composer |
-| shape                                                   | Access the default shape composer |
 | table                                                   | Access the default table composer |
 | usablePageWidth                                         | Usable width of the page considering margins |
 | usablePageHeight                                        | Usable height of the page considering margins |
@@ -60,8 +59,8 @@ The classes which are responsible for drawing content onto the PDF are called Co
 * TextComposer
 * ImageComposer
 * TableComposer
-These composers allow the developer to write text, draw shapes and bitmaps on the PDF document.
-TableComposer supports displaying of texts and images. Shapes are currently not supported.
+These composers allow the developer to write text and draw bitmaps on the PDF document.
+TableComposer supports displaying of texts and images.
 To create a custom composer, one needs to extend the UnitComposer class.
 
 ## TextComposer
@@ -103,10 +102,18 @@ ImageComposer is used to perform bitmap rendering or draw operations on the docu
 | Method/Properties                                               | Usage         |
 | --------------------------------------------------------------- |-------------|
 | drawBitmap(Bitmap, ImageProperties, xMargin, yMargin)           | Draws the bitmap with the given properties and margins. |
-| drawFromUrl(String, Context, ImageProperties, xMargin, yMargin) | Downloads the image from the URL and draws the bitmap. |
+| drawFromUrl(String, Context, ImageProperties, xMargin, yMargin) | Downloads the image from the URL and draws the bitmap. This is a suspend function: it downloads on the IO dispatcher without blocking the calling thread, and draws the image before returning. |
 
 xMargin by default is set to 0.
 yMargin by default is set to 0.
+
+*Sample*:
+~~~
+CoroutineScope(Dispatchers.Main).launch {
+    simplyPdfDocument.image.drawFromUrl(url, context, ImageProperties())
+    simplyPdfDocument.finish()
+}
+~~~
 
 *Note*: The bitmap resource handling should be done by the caller. Any bitmaps received from outside the
 library recycle() will not be called on them.
@@ -136,11 +143,15 @@ bitmaps inside the table cell.
 
 *__TextCell__*:
 The TextCell encapsulates the TextComposer. It takes in the text content, the TextProperties and also the
-width of the cell compared to the width of the table.
+width of the cell in pixels, or Cell.MATCH_PARENT for the usable page width.
 
 *__ImageCell__*:
-The TextCell encapsulates the ImageComposer. It takes in the bitmap, the ImageProperties and also the
-width of the cell compared to the width of the table.
+The ImageCell encapsulates the ImageComposer. It takes in the bitmap, the ImageProperties and also the
+width of the cell in pixels, or Cell.MATCH_PARENT for the usable page width. A bitmap wider than the
+cell is shrunk to fit between the cell's xMargin on both sides.
+
+*Note*: A cell with a width of 0 or less is ignored, and a row left without any cells is not drawn.
+A cell narrower than its xMargin on both sides has no room for its content, so it is drawn empty.
 
 ## TableProperties
 TableProperties are used to assign various properties that are associated with the TableComposer.
@@ -201,9 +212,6 @@ There is a defined structure which can be used to generate the PDF document. In 
 ~~~
 {
     "page" : [
-    {
-        "type" : "world"
-    },
         {
             "type" : "setup",
             "margin" : {
@@ -322,7 +330,6 @@ There is a defined structure which can be used to generate the PDF document. In 
                     "row" : [
                         {
                             "type" : "image",
-                            "type" : "image",
                             "source" : "https://avatars0.githubusercontent.com/u/28639189?s=400&u=bd9a720624781e17b9caaa1489345274c07566ac&v=4"
                         }
                     ]
@@ -360,3 +367,14 @@ CoroutineScope(Dispatchers.IO).launch(exceptionHandler) {
 ~~~  
 
 This will generate the PDF with the provided JSON.
+
+Both "page" and "contents" are optional. Without a "setup" entry in "page", the default page setup is
+used. A "properties" object can be left out of any entry to use the default properties. The same
+example is available in [structure.json](structure.json).
+
+### Cell widths in JSON
+The "width" of a table cell is a percentage of the usable page width. It defaults to 100.
+* A cell with a width of 0% or less is ignored.
+* If the widths in a row add up to more than 100%, every cell in the row is shrunk in proportion so
+  the row fits the page. For example 60% and 80% become about 43% and 57%.
+* Each header entry is drawn on its own line, so a header entry above 100% is capped at 100%.

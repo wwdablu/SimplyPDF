@@ -267,6 +267,33 @@ object JSONStruct {
                         "width" : 1,
                         "color" : "#000000"
                     }
+                },
+                {
+                    "type" : "space",
+                    "height" : 25
+                },
+                {
+                    "type" : "text",
+                    "content" : "A cell narrower than its margins is drawn empty",
+                    "properties" : {
+                        "size" : 16,
+                        "color" : "#000000"
+                    }
+                },
+                {
+                    "type" : "table",
+                    "contents" : [
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "3%", "width" : 3, "properties" : { "size" : 16, "color" : "#FF0000" } },
+                                { "type" : "text", "content" : "97%, next to a 3% cell that has no room for its text", "width" : 97, "properties" : { "size" : 16 } }
+                            ]
+                        }
+                    ],
+                    "properties" : {
+                        "width" : 1,
+                        "color" : "#000000"
+                    }
                 }
             ]
         }

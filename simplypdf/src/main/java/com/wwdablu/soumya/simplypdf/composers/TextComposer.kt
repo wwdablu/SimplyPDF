@@ -58,6 +58,13 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         val textPaint = createTextPaint(properties)
 
         val widthAdjustForProperties = bulletWidth(properties, textPaint)
+
+        //No room left for the text, for example a cell narrower than its margins: draw nothing
+        val textWidth = pageWidth - widthAdjustForProperties - (xMargin * 2)
+        if (textWidth <= 0) {
+            return 0
+        }
+
         var bulletMarker: StaticLayout? = null
         val isCellContent: Boolean = cell != null
 
@@ -70,8 +77,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
                 .build()
         }
 
-        val staticLayout = buildTextLayout(text, properties, textPaint,
-            pageWidth - widthAdjustForProperties - (xMargin * 2))
+        val staticLayout = buildTextLayout(text, properties, textPaint, textWidth)
 
         val textLineSpacing = getTopSpacing(if (isCellContent) 0 else DEFAULT_SPACING)
         if (performDraw && !canFitContentInPage(textLineSpacing + staticLayout.height)) {
@@ -159,6 +165,10 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         val textPaint = createTextPaint(properties)
         val bulletWidth = bulletWidth(properties, textPaint)
         val availableWidth = pageWidth - bulletWidth - (xMargin * 2)
+        if (availableWidth <= 0) {
+            return 0
+        }
+
         val staticLayout = buildTextLayout(text, properties, textPaint, availableWidth)
 
         var widestLine = 0f

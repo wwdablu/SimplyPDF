@@ -179,9 +179,31 @@ class TestTableComposer(context: Context) : CommonActions(context) {
                 textSize = 32 }, halfWidth))
         })
 
+        // A bitmap wider than its cell is shrunk to fit, so it should stay inside the cell
+        // whatever the alignment
+        val blueBmp = Bitmap.createBitmap(600, 150, Bitmap.Config.RGB_565).apply {
+            eraseColor(Color.BLUE)
+        }
+        rows.add(LinkedList<Cell>().apply {
+            add(ImageCell(blueBmp, ImageProperties().apply { alignment = Composer.Alignment.CENTER }, halfWidth))
+            add(TextCell("Wide blue bitmap, shrunk to fit, center aligned", TextProperties().apply {
+                alignment = Layout.Alignment.ALIGN_CENTER
+                textSize = 16
+            }, halfWidth))
+        })
+
+        rows.add(LinkedList<Cell>().apply {
+            add(ImageCell(blueBmp, ImageProperties().apply { alignment = Composer.Alignment.END }, halfWidth))
+            add(TextCell("Wide blue bitmap, shrunk to fit, end aligned", TextProperties().apply {
+                alignment = Layout.Alignment.ALIGN_OPPOSITE
+                textSize = 16
+            }, halfWidth))
+        })
+
         simplyPdfDocument.table.draw(rows, properties)
         redBmp.recycle()
         greenBmp.recycle()
+        blueBmp.recycle()
 
         //Try to fit a bit image within a small table
         rows.clear()

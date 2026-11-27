@@ -51,7 +51,7 @@ afterEvaluate {
                 from components.release
                 groupId = "com.wwdablu.soumya"
                 artifactId = "simplypdf"
-                version = '2.1.0'
+                version = '2.2.0'
             }
         }
     }

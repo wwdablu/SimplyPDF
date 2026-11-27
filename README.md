@@ -10,7 +10,7 @@ You can use it in gradle as following:
 maven { url 'https://jitpack.io' }
 
 dependencies {
-    implementation 'com.github.wwdablu:SimplyPDF:2.0.0'
+    implementation 'com.github.wwdablu:SimplyPDF:2.2.0'
 }
 ~~~  
   
@@ -238,7 +238,7 @@ There is a defined structure which can be used to generate the PDF document. In 
                 },
                 {
                     "type" : "text",
-                    "content" : "Version 2.0",
+                    "content" : "Version 2.2",
                     "properties" : {
                         "size" : 20,
                         "color" : "#000000",
@@ -300,7 +300,7 @@ There is a defined structure which can be used to generate the PDF document. In 
                         },
                         {
                             "type" : "text",
-                            "content" : "2.0.0",
+                            "content" : "2.2.0",
                             "width" : 50,
                             "properties" : {
                                 "size" : 24,

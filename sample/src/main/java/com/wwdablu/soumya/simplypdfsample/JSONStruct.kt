@@ -34,7 +34,7 @@ object JSONStruct {
                         },
                         {
                             "type" : "text",
-                            "content" : "Version 2.0",
+                            "content" : "Version 2.2",
                             "properties" : {
                                 "size" : 20,
                                 "color" : "#000000",
@@ -105,7 +105,7 @@ object JSONStruct {
                                 },
                                 {
                                     "type" : "text",
-                                    "content" : "2.0.0",
+                                    "content" : "2.2.0",
                                     "width" : 50,
                                     "properties" : {
                                         "size" : 24,

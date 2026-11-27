@@ -15,5 +15,5 @@ internal class TextConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCon
         simplyPdfDocument.text.write(composeJsonObject.getString(Node.COMPOSER_TEXT_CONTENT), textProperties)
     }
 
-    override fun getTypeHandler(): String = "shape"
+    override fun getTypeHandler(): String = Node.TYPE_TEXT
 }

@@ -16,7 +16,14 @@ object JSONStruct {
                         "end" : 125,
                         "bottom" : 125
                     },
-                    "backgroundcolor" : "#C8C8C8"
+                    "backgroundcolor" : "#C8C8C8",
+                    "metadata" : {
+                        "title" : "SimplyPDF JSON sample (metadata from JSON)",
+                        "author" : "Soumya Kanti Kar",
+                        "subject" : "PDF generated from a JSON template",
+                        "keywords" : [ "SimplyPDF", "JSON", "metadata" ],
+                        "creator" : "SimplyPDF sample app"
+                    }
                 },
                 {
                     "type" : "header",

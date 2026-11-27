@@ -54,6 +54,33 @@ Following are the methods provided by the SimplyPdfDocument for use.
 
 *Note:* The document will be created once finish() method is called. Till then everything is occurring in-memory.
 
+## Document metadata
+Document properties such as the title and author can be written into the PDF. PDF viewers show them
+in their document properties or info panel.
+~~~
+simplyPdfDocument = SimplyPdf.with(context, file)
+    .metadata(DocumentMetadata(
+        title = "Annual Report",
+        author = "Soumya Kanti Kar",
+        subject = "Results for the year",
+        keywords = listOf("report", "annual"),
+        creator = "My App"))
+    .build()
+~~~
+
+| Property                       | Usage         |
+| ------------------------------ |-------------|
+| title                          | Title of the document |
+| author                         | Name of the person or organisation that wrote the content |
+| subject                        | What the document is about |
+| keywords                       | Keywords describing the document |
+| creator                        | Name of the app that created the document |
+| producer                       | Software that produced the PDF. Defaults to SimplyPDF and its version |
+
+Every property is optional, and any text, including non-Latin scripts, is supported. The creation and
+modified dates are filled in automatically. The metadata is written when finish() is called, and
+nothing is added to the PDF when no metadata is set.
+
 ## Composers
 The classes which are responsible for drawing content onto the PDF are called Composers in this library. Currently these are the supported composers:
 * TextComposer
@@ -369,7 +396,8 @@ CoroutineScope(Dispatchers.IO).launch(exceptionHandler) {
 This will generate the PDF with the provided JSON.
 
 Both "page" and "contents" are optional. Without a "setup" entry in "page", the default page setup is
-used. A "properties" object can be left out of any entry to use the default properties. The same
+used. The "setup" entry can also have a "metadata" object with the same properties as
+DocumentMetadata, for example `"metadata" : { "title" : "Annual Report", "keywords" : [ "report" ] }`. A "properties" object can be left out of any entry to use the default properties. The same
 example is available in [structure.json](structure.json).
 
 ### Cell widths in JSON

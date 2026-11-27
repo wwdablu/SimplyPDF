@@ -9,6 +9,7 @@ internal interface Node {
         const val TYPE_PROPERTIES = "properties"
 
         const val TYPE_PAGE_SETUP = "setup"
+        const val PAGE_SETUP_METADATA = "metadata"
 
         const val TYPE_TEXT = "text"
         const val TYPE_IMAGE = "image"

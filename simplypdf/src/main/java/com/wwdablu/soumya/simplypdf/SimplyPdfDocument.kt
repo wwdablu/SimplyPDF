@@ -7,12 +7,14 @@ import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import android.print.PrintAttributes
 import android.print.pdf.PrintedPdfDocument
+import android.util.Log
 import androidx.annotation.ColorInt
 import com.wwdablu.soumya.simplypdf.composers.ImageComposer
 import com.wwdablu.soumya.simplypdf.composers.TableComposer
 import com.wwdablu.soumya.simplypdf.composers.TextComposer
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
 import com.wwdablu.soumya.simplypdf.document.PageModifier
+import com.wwdablu.soumya.simplypdf.document.PdfMetadataWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -103,12 +105,20 @@ class SimplyPdfDocument internal constructor(
                 try {
                     pdfDocument.finishPage(currentPage)
                     FileOutputStream(document).use { pdfDocument.writeTo(it) }
+                    writeMetadata()
                 } finally {
                     pdfDocument.close()
                     finished = true
                 }
             }
             result.isSuccess
+        }
+    }
+
+    private fun writeMetadata() {
+        val metadata = documentInfo.metadata ?: return
+        if (!PdfMetadataWriter.append(document, metadata, PRODUCER)) {
+            Log.w(TAG, "Metadata not added: the PDF does not end with the expected trailer.")
         }
     }
 
@@ -189,5 +199,12 @@ class SimplyPdfDocument internal constructor(
         pageModifiers.forEach {
             it.render(this)
         }
+    }
+
+    private companion object {
+        const val TAG = "SimplyPdf"
+
+        /** Producer written into the metadata when the app does not set one. */
+        const val PRODUCER = "SimplyPDF " + BuildConfig.LIBRARY_VERSION
     }
 }

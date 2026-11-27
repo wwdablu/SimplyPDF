@@ -5,6 +5,7 @@ import android.print.PrintAttributes
 import androidx.annotation.ColorInt
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo.ColorMode
+import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.document.Margin
 import com.wwdablu.soumya.simplypdf.document.PageModifier
 import com.wwdablu.soumya.simplypdf.jsonengine.SimplyJson
@@ -40,6 +41,15 @@ class SimplyPdf private constructor(private val context: Context, outputPdf: Fil
 
     fun firstPageBackgroundColor(@ColorInt bgColor: Int) : SimplyPdf {
         pageBgColor = bgColor
+        return this
+    }
+
+    /**
+     * Sets the document properties, such as the title and author, that PDF viewers show for the
+     * document. They are written into the PDF when [SimplyPdfDocument.finish] is called.
+     */
+    fun metadata(metadata: DocumentMetadata) : SimplyPdf {
+        document.documentInfo.metadata = metadata
         return this
     }
 

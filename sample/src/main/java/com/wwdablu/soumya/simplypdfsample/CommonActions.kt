@@ -15,6 +15,7 @@ import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.Cell
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.TextCell
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
+import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.document.Margin
 import com.wwdablu.soumya.simplypdf.document.PageHeader
 import com.wwdablu.soumya.simplypdf.document.PageModifier
@@ -37,6 +38,12 @@ abstract class CommonActions(protected val context: Context) {
             .paperSize(PrintAttributes.MediaSize.ISO_A4)
             .margin(Margin(15U, 15U, 15U, 15U))
             .paperOrientation(DocumentInfo.Orientation.PORTRAIT)
+            .metadata(DocumentMetadata(
+                title = "SimplyPDF sample (নমুনা)",
+                author = "Soumya Kanti Kar",
+                subject = "Composer test document",
+                keywords = listOf("SimplyPDF", "sample", "composers"),
+                creator = "SimplyPDF sample app"))
             .pageModifier(PageHeader(LinkedList<Cell>().apply {
                 add(TextCell("PDF Generated Using SimplyPDF", TextProperties().apply {
                     textSize = 24

@@ -20,6 +20,12 @@ class DocumentInfo internal constructor() {
     var margins: Margin = Margin.default
     var orientation: Orientation = Orientation.PORTRAIT
 
+    /**
+     * Document properties, such as the title and author, written into the PDF. Nothing is written
+     * when this is null.
+     */
+    var metadata: DocumentMetadata? = null
+
     /*
      *
      * --- STOP ---

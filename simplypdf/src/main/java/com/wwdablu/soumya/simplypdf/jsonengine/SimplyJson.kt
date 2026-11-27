@@ -3,6 +3,7 @@ package com.wwdablu.soumya.simplypdf.jsonengine
 import android.content.Context
 import com.wwdablu.soumya.simplypdf.SimplyPdf
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
+import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.base.PageConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.composerconverters.*
@@ -48,7 +49,7 @@ internal class SimplyJson(private val context: Context, private val payload: Str
                              composerConverters: List<ComposerConverter>? = null) {
 
         //Use the page setup if the payload has one, otherwise build with the default setup
-        val setup = jsonObjects(Node.PAGE).firstOrNull { typeOf(it) == Node.TYPE_PAGE_SETUP }
+        val setup = pageSetup()
         val document = if (setup != null) {
             SetupHandler(pdfBuilder, setup.toString()).apply()
         } else {
@@ -73,11 +74,45 @@ internal class SimplyJson(private val context: Context, private val payload: Str
             this.composerConverters[it.getTypeHandler()] = it
         }
 
+        applyMetadata()
+
         withContext(Dispatchers.IO) {
             parsePagePayload()
             parseContentPayload()
             simplyPdfDocument.finish()
         }
+    }
+
+    private fun pageSetup(): JSONObject? =
+        jsonObjects(Node.PAGE).firstOrNull { typeOf(it) == Node.TYPE_PAGE_SETUP }
+
+    /**
+     * Applies the "metadata" of the page setup to the document. Unlike the rest of the setup this
+     * also works for a document that is already built, because metadata is only written when the
+     * document is finished. Fields given in the JSON override the ones already set on the document.
+     */
+    private fun applyMetadata() {
+        val json = pageSetup()?.optJSONObject(Node.PAGE_SETUP_METADATA) ?: return
+
+        //Only text values are used, anything else is ignored
+        fun text(key: String): String? = (json.opt(key) as? String)?.takeIf { it.isNotBlank() }
+
+        //Keywords can be an array of strings or a single comma separated string
+        val keywords = json.optJSONArray("keywords")
+            ?.let { array -> (0 until array.length()).mapNotNull { array.opt(it) as? String } }
+            ?: text("keywords")?.split(",")?.map { it.trim() }
+
+        val fromJson = DocumentMetadata(
+            title = text("title"),
+            author = text("author"),
+            subject = text("subject"),
+            keywords = keywords?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() },
+            creator = text("creator"),
+            producer = text("producer")
+        )
+
+        val current = simplyPdfDocument.documentInfo.metadata
+        simplyPdfDocument.documentInfo.metadata = current?.overriddenBy(fromJson) ?: fromJson
     }
 
     private fun parsePagePayload() {

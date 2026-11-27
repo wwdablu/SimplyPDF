@@ -2,7 +2,6 @@ package com.wwdablu.soumya.simplypdf.jsonengine.composerconverters
 
 import com.bumptech.glide.Glide
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
-import com.wwdablu.soumya.simplypdf.composers.TableComposer
 import com.wwdablu.soumya.simplypdf.composers.properties.ImageProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.TableProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
@@ -31,24 +30,36 @@ internal class TableConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCo
         for (rowIndex in 0 until rowCount) {
             val rowObject = rowArray.getJSONObject(rowIndex)
             val columnArray = rowObject.getJSONArray(Node.COMPOSER_TABLE_ROW)
-            val colCount = columnArray.length()
-            val columnList = ArrayList<Cell>(colCount)
-            rowList.add(columnList)
-            for (colIndex in 0 until colCount) {
-                val colObject = columnArray.getJSONObject(colIndex)
-                columnList.add(cellConverter(colObject, composer))
+            val colObjects = (0 until columnArray.length()).map { columnArray.getJSONObject(it) }
+
+            //Widths of a row are resolved together so that the row never exceeds the page
+            val widths = composer.resolveRowWidths(colObjects.map { widthPercent(it) })
+
+            //Cells with a 0% width are ignored, so they are never built (no image is downloaded)
+            val columnList = colObjects.indices
+                .filter { widths[it] > 0 }
+                .map { cellConverter(colObjects[it], widths[it]) }
+
+            if (columnList.isNotEmpty()) {
+                rowList.add(columnList)
             }
         }
         composer.draw(rowList, tableProperties)
     }
 
-    internal fun cellConverter(jsonObject: JSONObject, composer: TableComposer) : Cell {
+    /**
+     * Width of the cell in percent, as given in the JSON. Defaults to 100 when not provided.
+     */
+    internal fun widthPercent(jsonObject: JSONObject) : Int =
+        if (jsonObject.has(Node.COMPOSER_TABLE_WIDTH)) jsonObject.getInt(Node.COMPOSER_TABLE_WIDTH) else 100
 
-        val widthPercent = if(jsonObject.has(Node.COMPOSER_TABLE_WIDTH)) {
-            jsonObject.getInt(Node.COMPOSER_TABLE_WIDTH)
-        } else {
-            100
-        }
+    /**
+     * Builds the cell described by the JSON object.
+     *
+     * @param jsonObject JSON describing the cell
+     * @param cellWidth Width of the cell in pixels
+     */
+    internal fun cellConverter(jsonObject: JSONObject, cellWidth: Int) : Cell {
 
         return when (jsonObject.getString(Node.TYPE).lowercase()) {
             Node.TYPE_TEXT -> {
@@ -57,7 +68,7 @@ internal class TableConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCo
                 )
                 TextCell(
                     jsonObject.getString(Node.COMPOSER_TEXT_CONTENT), colTextProperties,
-                        composer.resolveCellWidth(widthPercent)
+                        cellWidth
                 )
             }
             Node.TYPE_IMAGE -> {
@@ -67,11 +78,11 @@ internal class TableConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCo
                     .load(jsonObject.getString(Node.COMPOSER_IMAGE_SOURCE))
                     .submit()
                     .get()
-                ImageCell(bitmap, colImageProperties, composer.resolveCellWidth(widthPercent))
+                ImageCell(bitmap, colImageProperties, cellWidth)
             }
             else -> {
                 TextCell("", TextProperties().apply { textSize = 0 },
-                    composer.resolveCellWidth(widthPercent)
+                    cellWidth
                 )
             }
         }

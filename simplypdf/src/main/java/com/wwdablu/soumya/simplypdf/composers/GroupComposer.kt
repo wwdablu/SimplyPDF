@@ -13,4 +13,26 @@ abstract class GroupComposer(simplyPdfDocument: SimplyPdfDocument) : Composer(si
     fun resolveCellWidth(widthPercent: Int): Int {
         return simplyPdfDocument.usablePageWidth * widthPercent.coerceIn(0, 100) / 100
     }
+
+    /**
+     * Converts the percentage widths of all the cells in one row into pixels.
+     *
+     * - A cell with a width of 0% or less is ignored and gets a width of 0.
+     * - If the remaining widths add up to 100% or less, each cell gets its share of the usable
+     *   page width.
+     * - If they add up to more than 100%, every cell is shrunk in proportion so that the row is
+     *   exactly as wide as the usable page width. For example 60% and 80% become about 43% and 57%.
+     *
+     * @param widthPercents Width of each cell in the row, in percent
+     * @return Width of each cell in pixels, in the same order. Ignored cells are 0.
+     */
+    fun resolveRowWidths(widthPercents: List<Int>): List<Int> {
+        val total = widthPercents.filter { it > 0 }.sumOf { it.toLong() }
+        val scaleTo = maxOf(total, 100L)
+        val pageWidth = simplyPdfDocument.usablePageWidth.toLong()
+
+        return widthPercents.map { percent ->
+            if (percent <= 0) 0 else (pageWidth * percent / scaleTo).toInt()
+        }
+    }
 }

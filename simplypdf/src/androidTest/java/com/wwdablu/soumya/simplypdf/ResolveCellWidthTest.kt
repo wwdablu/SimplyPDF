@@ -49,4 +49,38 @@ class ResolveCellWidthTest {
         assertEquals(pageWidth, resolve(150))
         assertEquals(0, resolve(-10))
     }
+
+    private fun resolveRow(vararg percents: Int) = document.table.resolveRowWidths(percents.toList())
+
+    @Test
+    fun rowWithinHundredPercentKeepsItsPercentages() {
+        assertEquals(listOf(pageWidth * 30 / 100, pageWidth * 70 / 100), resolveRow(30, 70))
+        assertEquals(listOf(pageWidth * 25 / 100, pageWidth * 25 / 100), resolveRow(25, 25))
+    }
+
+    @Test
+    fun rowAboveHundredPercentIsScaledToFitThePage() {
+        val widths = resolveRow(60, 80)
+
+        assertEquals(pageWidth * 60 / 140, widths[0])
+        assertEquals(pageWidth * 80 / 140, widths[1])
+        assertEquals(pageWidth.toDouble(), widths.sum().toDouble(), 1.0)
+    }
+
+    @Test
+    fun singleCellAboveHundredPercentIsTheFullWidth() {
+        assertEquals(listOf(pageWidth), resolveRow(110))
+    }
+
+    @Test
+    fun zeroAndNegativeCellsAreIgnoredAndDoNotCountTowardsTheTotal() {
+        assertEquals(listOf(pageWidth * 30 / 100, 0, pageWidth * 70 / 100), resolveRow(30, 0, 70))
+        assertEquals(listOf(0, pageWidth / 2, pageWidth / 2), resolveRow(-20, 100, 100))
+    }
+
+    @Test
+    fun rowOfOnlyZeroWidthsIsAllZeroNotACrash() {
+        assertEquals(listOf(0, 0), resolveRow(0, 0))
+        assertEquals(emptyList<Int>(), resolveRow())
+    }
 }

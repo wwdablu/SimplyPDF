@@ -20,8 +20,14 @@ internal class HeaderConverter(private val simplyPdfDocument: SimplyPdfDocument)
 
         val contentArray = compose.getJSONArray(Node.CONTENTS)
         for(index in 0 until contentArray.length()) {
-            cellList.add(tableConverter.cellConverter(contentArray.getJSONObject(index),
-                simplyPdfDocument.table))
+            val cellObject = contentArray.getJSONObject(index)
+
+            //Each header entry is drawn on its own line, so its width is resolved on its own.
+            //Values above 100% are capped and 0% or less means the entry is ignored.
+            val cellWidth = simplyPdfDocument.table.resolveCellWidth(tableConverter.widthPercent(cellObject))
+            if (cellWidth > 0) {
+                cellList.add(tableConverter.cellConverter(cellObject, cellWidth))
+            }
         }
 
         PageHeader(cellList).apply {

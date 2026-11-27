@@ -13,27 +13,38 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
 
     override fun getTypeHandler(): String = "table"
 
+    /**
+     * Draws the table. Cells with a width of 0 or less are ignored, and a row left without any
+     * cells is not drawn.
+     *
+     * @param cellList Rows of the table, each a list of its cells
+     * @param properties TableProperties to use
+     */
     fun draw(cellList: List<List<Cell>>, properties: TableProperties) {
 
-        if (cellList.isEmpty()) {
+        val rows = cellList
+            .map { row -> row.filter { it.width > 0 } }
+            .filter { it.isNotEmpty() }
+
+        if (rows.isEmpty()) {
             return
         }
 
         var largestHeight: Int
         var rowIndex = 0
-        val rowCount = cellList.size
+        val rowCount = rows.size
         var alignTranslate = 0
 
         //If center aligned is set, then render it
         if(properties.align == TableProperties.ALIGN_CENTER) {
-            val maxWidth = getMaxWidth(cellList)
+            val maxWidth = getMaxWidth(rows)
 
             if (maxWidth < simplyPdfDocument.usablePageWidth) {
                 alignTranslate = (simplyPdfDocument.usablePageWidth - maxWidth) / 2
             }
         }
 
-        cellList.forEach { rowCellList ->
+        rows.forEach { rowCellList ->
 
             largestHeight = getLargestCellSize(rowCellList)
 

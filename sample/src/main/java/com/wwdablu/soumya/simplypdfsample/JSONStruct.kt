@@ -42,6 +42,15 @@ object JSONStruct {
                                 "strikethrough" : false,
                                 "alignment" : "ALIGN_CENTER"
                             }
+                        },
+                        {
+                            "type" : "text",
+                            "content" : "This 0% header entry is ignored",
+                            "width" : 0,
+                            "properties" : {
+                                "size" : 20,
+                                "color" : "#FF0000"
+                            }
                         }
                     ]
                 }
@@ -175,6 +184,82 @@ object JSONStruct {
                             "row" : [
                                 { "type" : "text", "content" : "60%", "width" : 60, "properties" : { "size" : 16 } },
                                 { "type" : "text", "content" : "40%", "width" : 40, "properties" : { "size" : 16 } }
+                            ]
+                        }
+                    ],
+                    "properties" : {
+                        "width" : 1,
+                        "color" : "#000000"
+                    }
+                },
+                {
+                    "type" : "space",
+                    "height" : 25
+                },
+                {
+                    "type" : "text",
+                    "content" : "Rows adding up to more than 100% are scaled to fit",
+                    "properties" : {
+                        "size" : 16,
+                        "color" : "#000000"
+                    }
+                },
+                {
+                    "type" : "table",
+                    "contents" : [
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "60% (of 140%)", "width" : 60, "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "80% (of 140%)", "width" : 80, "properties" : { "size" : 16 } }
+                            ]
+                        },
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "110% on its own", "width" : 110, "properties" : { "size" : 16 } }
+                            ]
+                        },
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "No width (100%)", "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "No width (100%)", "properties" : { "size" : 16 } }
+                            ]
+                        }
+                    ],
+                    "properties" : {
+                        "width" : 1,
+                        "color" : "#000000"
+                    }
+                },
+                {
+                    "type" : "space",
+                    "height" : 25
+                },
+                {
+                    "type" : "text",
+                    "content" : "Cells with 0% width are ignored",
+                    "properties" : {
+                        "size" : 16,
+                        "color" : "#000000"
+                    }
+                },
+                {
+                    "type" : "table",
+                    "contents" : [
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "30%", "width" : 30, "properties" : { "size" : 16 } },
+                                { "type" : "text", "content" : "0% (ignored)", "width" : 0, "properties" : { "size" : 16, "color" : "#FF0000" } },
+                                { "type" : "text", "content" : "70%", "width" : 70, "properties" : { "size" : 16 } }
+                            ]
+                        },
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "Row of only 0% (ignored)", "width" : 0, "properties" : { "size" : 16, "color" : "#FF0000" } }
+                            ]
+                        },
+                        {
+                            "row" : [
+                                { "type" : "text", "content" : "100%, after the ignored row", "width" : 100, "properties" : { "size" : 16 } }
                             ]
                         }
                     ],

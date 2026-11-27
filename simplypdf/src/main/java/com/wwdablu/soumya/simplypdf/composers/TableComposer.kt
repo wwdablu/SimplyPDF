@@ -123,22 +123,24 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
         canvas.restore()
     }
 
+    private fun TableProperties.hasBorder(flag: Int): Boolean = (borderStyle and flag) == flag
+
     private fun canDrawLeftBorder(prop: TableProperties,
                                   rowIndex: Int,
                                   rowCount: Int,
                                   colIndex: Int,
                                   colCount: Int) : Boolean {
 
-        if(prop.borderStyle or TableProperties.BORDER_ALL == TableProperties.BORDER_ALL ||
-            prop.borderStyle or TableProperties.BORDER_VERTICAL == TableProperties.BORDER_VERTICAL) {
+        if(prop.hasBorder(TableProperties.BORDER_ALL) ||
+            prop.hasBorder(TableProperties.BORDER_VERTICAL)) {
             return true
         }
 
-        if(prop.borderStyle or TableProperties.BORDER_INNER == TableProperties.BORDER_INNER && colIndex != 0) {
+        if(prop.hasBorder(TableProperties.BORDER_INNER) && colIndex != 0) {
             return true
         }
 
-        return prop.borderStyle or TableProperties.BORDER_OUTER == TableProperties.BORDER_OUTER &&
+        return prop.hasBorder(TableProperties.BORDER_OUTER) &&
                 colIndex == 0
     }
 
@@ -148,17 +150,17 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                                   colIndex: Int,
                                   colCount: Int) : Boolean {
 
-        if(prop.borderStyle or TableProperties.BORDER_ALL == TableProperties.BORDER_ALL ||
-            prop.borderStyle or TableProperties.BORDER_VERTICAL == TableProperties.BORDER_VERTICAL) {
+        if(prop.hasBorder(TableProperties.BORDER_ALL) ||
+            prop.hasBorder(TableProperties.BORDER_VERTICAL)) {
             return true
         }
 
-        if(prop.borderStyle or TableProperties.BORDER_INNER == TableProperties.BORDER_INNER &&
+        if(prop.hasBorder(TableProperties.BORDER_INNER) &&
             colIndex != colCount - 1) {
             return true
         }
 
-        return prop.borderStyle or TableProperties.BORDER_OUTER == TableProperties.BORDER_OUTER &&
+        return prop.hasBorder(TableProperties.BORDER_OUTER) &&
                 colIndex == colCount - 1
     }
 
@@ -168,16 +170,16 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                                  colIndex: Int,
                                  colCount: Int) : Boolean {
 
-        if(prop.borderStyle or TableProperties.BORDER_ALL == TableProperties.BORDER_ALL ||
-            prop.borderStyle or TableProperties.BORDER_HORIZONTAL == TableProperties.BORDER_HORIZONTAL) {
+        if(prop.hasBorder(TableProperties.BORDER_ALL) ||
+            prop.hasBorder(TableProperties.BORDER_HORIZONTAL)) {
             return true
         }
 
-        if(prop.borderStyle or TableProperties.BORDER_INNER == TableProperties.BORDER_INNER && rowIndex != 0) {
+        if(prop.hasBorder(TableProperties.BORDER_INNER) && rowIndex != 0) {
             return true
         }
 
-        return prop.borderStyle or TableProperties.BORDER_OUTER == TableProperties.BORDER_OUTER &&
+        return prop.hasBorder(TableProperties.BORDER_OUTER) &&
                 rowIndex == 0
     }
 
@@ -187,17 +189,17 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                                  colIndex: Int,
                                  colCount: Int) : Boolean {
 
-        if(prop.borderStyle or TableProperties.BORDER_ALL == TableProperties.BORDER_ALL ||
-            prop.borderStyle or TableProperties.BORDER_HORIZONTAL == TableProperties.BORDER_HORIZONTAL) {
+        if(prop.hasBorder(TableProperties.BORDER_ALL) ||
+            prop.hasBorder(TableProperties.BORDER_HORIZONTAL)) {
             return true
         }
 
-        if(prop.borderStyle or TableProperties.BORDER_INNER == TableProperties.BORDER_INNER &&
+        if(prop.hasBorder(TableProperties.BORDER_INNER) &&
             rowIndex != rowCount - 1) {
             return true
         }
 
-        return prop.borderStyle or TableProperties.BORDER_OUTER == TableProperties.BORDER_OUTER &&
+        return prop.hasBorder(TableProperties.BORDER_OUTER) &&
                 rowIndex == rowCount - 1
     }
 

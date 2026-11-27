@@ -236,6 +236,16 @@ class TestTableComposer(context: Context) : CommonActions(context) {
             text.write("Table All Border:", textProperties)
             table.draw(rows, properties)
             insertEmptySpace(16)
+
+            properties.borderStyle = TableProperties.BORDER_OUTER or TableProperties.BORDER_INNER
+            text.write("Table Outer + Inner Border:", textProperties)
+            table.draw(rows, properties)
+            insertEmptySpace(16)
+
+            properties.borderStyle = TableProperties.BORDER_OUTER or TableProperties.BORDER_HORIZONTAL
+            text.write("Table Outer + Horizontal Border:", textProperties)
+            table.draw(rows, properties)
+            insertEmptySpace(16)
         }
     }
 

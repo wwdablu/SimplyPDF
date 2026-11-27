@@ -66,6 +66,25 @@ class SimplyPdfDocument internal constructor(
     var pageContentHeight = 0
         private set
 
+    /** Content height of the current page once its page modifiers, such as a header, are drawn. */
+    private var pageStartContentHeight = 0
+
+    /**
+     * Whether nothing but the page modifiers, and at most one empty line, has been drawn on the
+     * current page. Content that does not fit on such a page will not fit on a new page either, so
+     * it is split instead of starting a new page.
+     */
+    internal val isAtPageStart: Boolean
+        get() = pageContentHeight <= pageStartContentHeight + lineHeight
+
+    /**
+     * Space a new page would have for content: below its page modifiers and the empty line added
+     * when content moves to a new page. Content taller than this is split, starting in the space
+     * left on the current page, since moving it to a new page would not make it fit.
+     */
+    internal val newPageSpace: Int
+        get() = usablePageHeight - pageStartContentHeight - lineHeight
+
     private var finished = false
 
     fun insertEmptySpace(height: Int) {
@@ -199,6 +218,7 @@ class SimplyPdfDocument internal constructor(
         pageModifiers.forEach {
             it.render(this)
         }
+        pageStartContentHeight = pageContentHeight
     }
 
     private companion object {

@@ -51,27 +51,129 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
 
             largestHeight = getLargestCellSize(rowCellList)
 
-            if (!canFitContentInPage(largestHeight)) {
+            //Move to a new page if the row fits there but not in the space left on this page
+            if (!canFitContentInPage(largestHeight) && !simplyPdfDocument.isAtPageStart &&
+                largestHeight <= simplyPdfDocument.newPageSpace) {
                 simplyPdfDocument.newPage()
                 simplyPdfDocument.insertEmptyLines(1)
             }
 
-            var bitmapXTranslate = simplyPdfDocument.startMargin + alignTranslate
-            rowCellList.forEach { cell ->
-                cell.apply {
-                    render(bitmapXTranslate)
-                    bitmapXTranslate += getCellWidth()
-                }
-            }
-
-            if(properties.drawBorder) {
-                drawBorders(pageCanvas, largestHeight.toFloat(), alignTranslate,
-                    rowIndex, rowCount, rowCellList, properties)
+            if (canFitContentInPage(largestHeight)) {
+                drawRowPart(rowCellList, 0, largestHeight, false, alignTranslate, rowIndex,
+                    rowCount, properties)
+                simplyPdfDocument.addContentHeight(largestHeight)
+            } else {
+                drawSplitRow(rowCellList, largestHeight, alignTranslate, rowIndex, rowCount, properties)
             }
 
             rowIndex++
-            simplyPdfDocument.addContentHeight(largestHeight)
         }
+    }
+
+    /**
+     * Draws a row taller than a page in parts, as many pages as needed, starting in the space left
+     * on the current page. Each part has the row's borders. A part ends at a line of text where
+     * possible, so that lines are not cut in half; only an image, or a single line taller than a
+     * page, is cut.
+     */
+    private fun drawSplitRow(row: List<Cell>, rowHeight: Int, alignTranslate: Int, rowIndex: Int,
+                             rowCount: Int, properties: TableProperties) {
+
+        val document = simplyPdfDocument
+        var offset = 0
+
+        while (offset < rowHeight) {
+
+            val space = document.usablePageHeight - document.pageContentHeight
+            var part = minOf(rowHeight - offset, space)
+
+            if (part < rowHeight - offset) {
+                val breakAt = lineSafeBreak(row, offset, offset + part)
+                if (breakAt > offset) {
+                    part = breakAt - offset
+                } else if (!document.isAtPageStart) {
+                    //No whole line fits in the space left: continue on a new page
+                    document.newPage()
+                    document.insertEmptyLines(1)
+                    continue
+                }
+                //Otherwise a line taller than the page: cut through it so the row moves on
+            }
+
+            if (part <= 0) {
+                //No room at all, even at the start of a page: draw the rest so the row moves on
+                part = rowHeight - offset
+            }
+
+            drawRowPart(row, offset, part, true, alignTranslate, rowIndex, rowCount, properties)
+            offset += part
+
+            if (offset < rowHeight) {
+                //Adding the height can start a new page by itself when the page is full
+                val page = document.currentPageNumber
+                document.addContentHeight(part)
+                if (document.currentPageNumber == page) {
+                    document.newPage()
+                }
+                document.insertEmptyLines(1)
+            } else {
+                document.addContentHeight(part)
+            }
+        }
+    }
+
+    /**
+     * Draws the part of the row from [offset] down, [height] tall, at the current position. When
+     * [clip] is set, the rest of the row is clipped away.
+     */
+    private fun drawRowPart(row: List<Cell>, offset: Int, height: Int, clip: Boolean,
+                            alignTranslate: Int, rowIndex: Int, rowCount: Int,
+                            properties: TableProperties) {
+
+        val canvas = pageCanvas
+        canvas.save()
+        if (clip) {
+            val top = simplyPdfDocument.pageContentHeight.toFloat()
+            canvas.clipRect(0f, top, simplyPdfDocument.currentPage.info.pageWidth.toFloat(), top + height)
+            canvas.translate(0f, -offset.toFloat())
+        }
+
+        var bitmapXTranslate = simplyPdfDocument.startMargin + alignTranslate
+        row.forEach { cell ->
+            cell.apply {
+                render(bitmapXTranslate)
+                bitmapXTranslate += getCellWidth()
+            }
+        }
+        canvas.restore()
+
+        if(properties.drawBorder) {
+            drawBorders(canvas, height.toFloat(), alignTranslate, rowIndex, rowCount, row, properties)
+        }
+    }
+
+    /**
+     * Moves a break at [to] up to the top of any line of text it would cut, in any cell of the
+     * row, but not above [from]. Lines that already start above [from] cannot be kept whole and
+     * are ignored.
+     *
+     * @return The break, or [from] or less if no line boundary is available
+     */
+    private fun lineSafeBreak(row: List<Cell>, from: Int, to: Int) : Int {
+
+        val lines = row.flatMap { it.lineBounds() }.filter { (top, _) -> top > from }
+        var breakAt = to
+        var moved = true
+        while (moved) {
+            moved = false
+            lines.forEach { (top, bottom) ->
+                if (top < breakAt && bottom > breakAt) {
+                    breakAt = top
+                    moved = true
+                }
+            }
+        }
+        return breakAt
     }
 
     private fun getLargestCellSize(rowCellList: List<Cell>) : Int {

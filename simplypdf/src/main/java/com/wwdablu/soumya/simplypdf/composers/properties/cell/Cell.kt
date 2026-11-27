@@ -16,6 +16,13 @@ abstract class Cell internal constructor(
     abstract fun getContentWidth() : Int
     abstract fun render(xTranslate: Int) : Boolean
 
+    /**
+     * Top and bottom of each line of text in the cell, measured from the top of the cell. A row
+     * taller than a page is split between these lines rather than through them. Empty for cells
+     * without text.
+     */
+    internal open fun lineBounds() : List<Pair<Int, Int>> = emptyList()
+
     internal fun setDocument(simplyPdfDocument: SimplyPdfDocument) {
         this.simplyPdfDocument = simplyPdfDocument
     }

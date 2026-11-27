@@ -100,6 +100,9 @@ PageWidth has a default value set to usablePageWidth.
 xMargin by default is set to 0.
 yMargin by default is set to 0.
 
+Text that does not fit in the space left on the page moves to the next page. Text taller than a page
+is split between lines across as many pages as needed, starting in the space left on the current page.
+
 
 ## TextProperties
 TextProperties are used to assign various properties that are associated with the TextComposer.
@@ -167,6 +170,10 @@ bitmaps inside the table cell.
 | Method/Properties                                               | Usage         |
 | --------------------------------------------------------------- |-------------|
 | draw(LinkedList<LinkedList<Cell>>)                              | Draws the cells in row and columns |
+
+A row that does not fit in the space left on the page moves to the next page. A row taller than a page
+is split across pages, starting in the space left on the current page, with the row's borders on each
+part. It is split between lines of text, so only an image or a single line taller than a page is cut.
 
 *__TextCell__*:
 The TextCell encapsulates the TextComposer. It takes in the text content, the TextProperties and also the

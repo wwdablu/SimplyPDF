@@ -225,7 +225,40 @@ class TestTableComposer(context: Context) : CommonActions(context) {
         })
 
         simplyPdfDocument.table.draw(rows, properties)
+
+        testTallTableRow()
         finishDoc()
+    }
+
+    /**
+     * A row taller than a page is split across pages, between lines of its text. The sentences are
+     * numbered so that it is easy to check that no line is lost or repeated at a page break.
+     */
+    private fun testTallTableRow() {
+
+        simplyPdfDocument.newPage()
+        val textProperties = TextProperties().apply {
+            textColor = "#000000"
+            textSize = 14
+        }
+        simplyPdfDocument.text.write("Table with a row taller than a page", textProperties)
+
+        val labelWidth = simplyPdfDocument.usablePageWidth / 4
+        val textWidth = simplyPdfDocument.usablePageWidth - labelWidth
+        val rows = listOf(
+            listOf(TextCell("Item", textProperties, labelWidth),
+                TextCell("Description", textProperties, textWidth)),
+            listOf(TextCell("Tall row", textProperties, labelWidth),
+                TextCell((1..150).joinToString(" ") { "Sentence $it of the tall cell." },
+                    textProperties, textWidth)),
+            listOf(TextCell("Next row", textProperties, labelWidth),
+                TextCell("The row after the tall row", textProperties, textWidth))
+        )
+
+        simplyPdfDocument.table.draw(rows, TableProperties().apply {
+            borderColor = "#000000"
+            borderWidth = 1
+        })
     }
 
     private fun testTableBorders() {

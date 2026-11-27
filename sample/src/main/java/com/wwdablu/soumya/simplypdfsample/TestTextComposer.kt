@@ -88,5 +88,16 @@ class TestTextComposer(context: Context) : CommonActions(context) {
         )
 
         simplyPdfDocument.text.write("Complete", properties.apply { textSize = 12 })
+
+        //A paragraph taller than a page is split between lines across pages. The sentences are
+        //numbered so that it is easy to check that no line is lost or repeated at a page break.
+        simplyPdfDocument.insertEmptySpace(25)
+        simplyPdfDocument.text.write((1..260).joinToString(" ") { "Sentence $it of the long paragraph." },
+            TextProperties().apply {
+                textSize = 14
+                textColor = "#000000"
+                bulletSymbol = "•"
+            })
+        simplyPdfDocument.text.write("Text after the long paragraph", TextProperties().apply { textSize = 14 })
     }
 }

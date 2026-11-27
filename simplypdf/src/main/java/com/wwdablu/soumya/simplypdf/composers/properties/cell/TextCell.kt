@@ -20,6 +20,9 @@ class TextCell(private val text: String,
     override fun getContentWidth(): Int = if (!isDocumentSet()) 0
         else simplyPdfDocument.text.measureContentWidth(text, properties, getCellWidth(), xMargin)
 
+    override fun lineBounds(): List<Pair<Int, Int>> = if (!isDocumentSet()) emptyList()
+        else simplyPdfDocument.text.cellLineBounds(text, properties, getCellWidth(), xMargin, yMargin)
+
     override fun render(xTranslate: Int): Boolean {
         if(!isDocumentSet()) return false
 

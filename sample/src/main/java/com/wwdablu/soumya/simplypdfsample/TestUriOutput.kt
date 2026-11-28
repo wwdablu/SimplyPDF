@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.widget.Toast
 import com.wwdablu.soumya.simplypdf.SimplyPdf
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
@@ -42,9 +41,14 @@ class TestUriOutput(private val context: Context) {
                 TextProperties().apply { textSize = 16 })
 
             val result = withContext(Dispatchers.IO) { document.finish() }
-            uri?.let { publish(it) }
-            Toast.makeText(context, if (result) "Saved to Downloads/$fileName" else "PDF failed",
-                Toast.LENGTH_LONG).show()
+            if (uri != null) {
+                publish(uri)
+                LastPdf.saved(context, uri, "Downloads/$fileName", result)
+            } else {
+                @Suppress("DEPRECATION")
+                LastPdf.saved(context, File(Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS), fileName), result)
+            }
         }
     }
 

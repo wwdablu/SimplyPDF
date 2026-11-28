@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
-import android.os.Environment
 import android.print.PrintAttributes
 import android.text.Layout
 import com.wwdablu.soumya.simplypdf.SimplyPdf
@@ -20,7 +19,6 @@ import com.wwdablu.soumya.simplypdf.document.DocumentInfo
 import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.document.Margin
 import com.wwdablu.soumya.simplypdf.document.PageHeader
-import java.io.File
 import java.util.*
 
 class TestPageSetup(context: Context) : CommonActions(context) {
@@ -31,14 +29,15 @@ class TestPageSetup(context: Context) : CommonActions(context) {
     private val bottomMargin: Int = 25
 
     init {
-        simplyPdfDocument = SimplyPdf.with(context,
-            File(Environment.getExternalStorageDirectory().absolutePath + "/test.pdf"))
+        simplyPdfDocument = SimplyPdf.with(context, outputFile)
             .colorMode(DocumentInfo.ColorMode.COLOR)
             .paperSize(PrintAttributes.MediaSize.ISO_A4)
             .margin(Margin(startMargin.toUInt(), topMargin.toUInt(), endMargin.toUInt(), bottomMargin.toUInt()))
             .paperOrientation(DocumentInfo.Orientation.PORTRAIT)
             //Every page is light green, including pages created when content does not fit
             .pageBackgroundColor(Color.parseColor("#C8E6C9"))
+            //...except the first page, which has a color of its own
+            .firstPageBackgroundColor(Color.parseColor("#E3F2FD"))
             .metadata(DocumentMetadata().apply {
                 title = "SimplyPDF page setup sample"
                 author = "Soumya Kanti Kar"
@@ -182,6 +181,15 @@ class TestPageSetup(context: Context) : CommonActions(context) {
         simplyPdfDocument.text.write((1..120).joinToString(" ") { "Sentence $it continues onto a page created automatically." },
             TextProperties().apply {
                 textSize = 16
+                textColor = "#000000"
+            })
+
+        //A page can also be given its own color when it is started
+        simplyPdfDocument.newPage(Color.parseColor("#FFF9C4"))
+        simplyPdfDocument.text.write("newPage(color) gives this page a color of its own. The pages before it " +
+                "were created automatically and kept the green page background color.",
+            TextProperties().apply {
+                textSize = 20
                 textColor = "#000000"
             })
     }

@@ -376,6 +376,15 @@ class TestTableComposer(context: Context) : CommonActions(context) {
             text.write("Table Outer + Horizontal Border:", textProperties)
             table.draw(rows, properties)
             insertEmptySpace(16)
+
+            //borderWidth sets the thickness of the lines in points; 0 draws hairlines
+            text.write("Table All Border, 4 points wide and blue:", textProperties)
+            table.draw(rows, TableProperties().apply {
+                borderColor = "#1565C0"
+                borderWidth = 4
+                borderStyle = TableProperties.BORDER_ALL
+            })
+            insertEmptySpace(16)
         }
     }
 

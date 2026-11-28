@@ -3,7 +3,6 @@ package com.wwdablu.soumya.simplypdfsample
 import android.content.Context
 import android.os.Environment
 import android.print.PrintAttributes
-import android.widget.Toast
 import com.wwdablu.soumya.simplypdf.SimplyPdf
 import com.wwdablu.soumya.simplypdf.composers.properties.TableProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
@@ -59,9 +58,7 @@ class TestMetadata(private val context: Context, private val metadata: DocumentM
         CoroutineScope(Dispatchers.IO).launch {
             val result = document.finish()
             withContext(Dispatchers.Main) {
-                Toast.makeText(context,
-                    if (result) "PDF with metadata saved to ${output.absolutePath}" else "PDF failed",
-                    Toast.LENGTH_LONG).show()
+                LastPdf.saved(context, output, result)
             }
         }
     }

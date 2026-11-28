@@ -1,12 +1,30 @@
 <resources>
-    <string name="app_name">SimplyPDFSample</string>
-    <string name="test_text_composer">Test Text Composer</string>
-    <string name="test_image_composer">Test Image Composer</string>
-    <string name="test_table_composer">Test Table Composer</string>
-    <string name="test_with_json_payload">Test with JSON Payload</string>
-    <string name="test_page_setup">Test Page Setup</string>
-    <string name="test_shapes">Test Shapes</string>
+    <string name="app_name">SimplyPDF Sample</string>
+    <string name="open_last_pdf">Open last generated PDF</string>
+    <string name="version_label">SimplyPDF %1$s</string>
+
+    <string name="section_composers">Composers</string>
+    <string name="section_composers_description">Text (plain, styled and HTML, split across pages), images, tables (borders, alignment, widths in percent, merged cells, tall rows) and shapes. Each PDF has a header and a footer with page numbers.</string>
+    <string name="test_text_composer">Text</string>
+    <string name="test_image_composer">Images</string>
+    <string name="test_table_composer">Tables</string>
+    <string name="test_shapes">Shapes</string>
+
+    <string name="section_page">Page setup</string>
+    <string name="section_page_description">Margins, a first page color, a page background color kept on pages created automatically, and newPage with a color.</string>
+    <string name="test_page_setup">Margins and page colors</string>
+
+    <string name="section_json">JSON</string>
+    <string name="section_json_description">PDFs described in JSON: content and tables, the paper set up in JSON, and types of the app\'s own handled by custom converters.</string>
+    <string name="test_with_json_payload">JSON payload</string>
+    <string name="test_json_paper_setup">JSON with paper setup (A5 landscape)</string>
+    <string name="test_custom_converters">JSON with custom converters</string>
+
+    <string name="section_output">Output</string>
+    <string name="section_output_description">Besides a File, a PDF can be written to an OutputStream or a Uri.</string>
+    <string name="test_stream_output">Write to an OutputStream</string>
     <string name="test_uri_output">Save to Downloads (Uri output)</string>
+
     <string name="metadata_heading">PDF metadata</string>
     <string name="metadata_description">Fields left empty are not written. The producer defaults to SimplyPDF and its version.</string>
     <string name="metadata_title">Title</string>

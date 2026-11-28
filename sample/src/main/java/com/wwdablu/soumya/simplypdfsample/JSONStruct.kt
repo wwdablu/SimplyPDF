@@ -387,4 +387,51 @@ object JSONStruct {
             ]
         }
     """
+
+    /** The JSON sets up the paper: A5 landscape with a light orange background on every page. */
+    const val paperSetupPayload = """
+        {
+            "page" : [
+                {
+                    "type" : "setup",
+                    "papersize" : "A5",
+                    "orientation" : "landscape",
+                    "colormode" : "color",
+                    "margin" : { "start" : 20, "top" : 20, "end" : 20, "bottom" : 20 },
+                    "pagebackgroundcolor" : "#FFF3E0",
+                    "metadata" : { "title" : "A5 landscape from JSON", "creator" : "SimplyPDF sample app" }
+                },
+                {
+                    "type" : "footer",
+                    "contents" : [
+                        { "type" : "text", "content" : "A5 landscape · Page {page}", "properties" : { "size" : 9, "color" : "#795548", "alignment" : "ALIGN_CENTER" } }
+                    ]
+                }
+            ],
+            "contents" : [
+                { "type" : "text", "content" : "Paper set up in JSON", "properties" : { "size" : 22 } },
+                { "type" : "text", "html" : "The <b>setup</b> entry picks the paper by name (<i>A5</i>), turns it to <i>landscape</i> and colors <font color='#E65100'>every page</font>. A custom size is given as a width and height in millimetres.", "properties" : { "size" : 14 } },
+                { "type" : "space", "height" : 12 },
+                { "type" : "text", "content" : "Sentence 1 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 2 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 3 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 4 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 5 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 6 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 7 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 8 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 9 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 10 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 11 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color. Sentence 12 of text that is longer than the page, so it continues on a page created automatically, which keeps the orange color.", "properties" : { "size" : 14 } },
+                { "type" : "newpage", "backgroundcolor" : "#E8F5E9" },
+                { "type" : "text", "content" : "A new page with a background color of its own, from the newpage entry.", "properties" : { "size" : 16 } }
+            ]
+        }
+    """
+
+    /** Uses the "stamp" and "divider" types that TestCustomConvert adds with its own converters. */
+    const val customConverterPayload = """
+        {
+            "page" : [ { "type" : "stamp", "text" : "DRAFT" } ],
+            "contents" : [
+                { "type" : "text", "content" : "Custom JSON converters", "properties" : { "size" : 22 } },
+                { "type" : "text", "content" : "The red DRAFT stamp comes from a page converter, and the lines below from a composer converter for the \"divider\" type.", "properties" : { "size" : 14 } },
+                { "type" : "divider", "color" : "#E53935", "thickness" : 3 },
+                { "type" : "text", "content" : "Between two dividers", "properties" : { "size" : 14 } },
+                { "type" : "divider", "color" : "#1565C0", "thickness" : 1 },
+                { "type" : "text", "content" : "Types without a converter are skipped:", "properties" : { "size" : 14 } },
+                { "type" : "unknown" }
+            ]
+        }
+    """
 }

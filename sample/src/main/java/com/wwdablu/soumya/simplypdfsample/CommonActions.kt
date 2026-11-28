@@ -7,7 +7,6 @@ import android.graphics.RectF
 import android.os.Environment
 import android.print.PrintAttributes
 import android.text.Layout
-import android.widget.Toast
 import com.wwdablu.soumya.simplypdf.SimplyPdf
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
 import com.wwdablu.soumya.simplypdf.composers.Composer
@@ -31,10 +30,12 @@ abstract class CommonActions(protected val context: Context) {
 
     protected lateinit var simplyPdfDocument: SimplyPdfDocument
 
+    /** Where the composer samples write their PDF. */
+    protected val outputFile = File(Environment.getExternalStorageDirectory().absolutePath + "/test.pdf")
+
     protected fun createSimplyPdfDocument() {
 
-        simplyPdfDocument = SimplyPdf.with(context,
-                File(Environment.getExternalStorageDirectory().absolutePath + "/test.pdf"))
+        simplyPdfDocument = SimplyPdf.with(context, outputFile)
             .colorMode(DocumentInfo.ColorMode.COLOR)
             .paperSize(PrintAttributes.MediaSize.ISO_A4)
             .margin(Margin(15U, 15U, 15U, 15U))
@@ -73,7 +74,7 @@ abstract class CommonActions(protected val context: Context) {
         CoroutineScope(Dispatchers.IO).launch {
             val result = simplyPdfDocument.finish()
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "PDF $result", Toast.LENGTH_SHORT).show()
+                LastPdf.saved(context, outputFile, result)
             }
         }
     }

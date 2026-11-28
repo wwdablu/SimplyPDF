@@ -30,6 +30,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.txtVersion.text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
+
         binding.btnTextTest.setOnClickListener {
             TestTextComposer(this)
         }
@@ -44,6 +46,22 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnTestJson.setOnClickListener {
             TestWithJson().testWithJson(this)
+        }
+
+        binding.btnTestJsonPaper.setOnClickListener {
+            TestWithJson().testWithJsonAndSetup(this)
+        }
+
+        binding.btnTestCustomConverters.setOnClickListener {
+            TestCustomConvert(this)
+        }
+
+        binding.btnTestStreamOutput.setOnClickListener {
+            TestStreamOutput(this)
+        }
+
+        binding.btnOpenLastPdf.setOnClickListener {
+            LastPdf.open(this)
         }
 
         binding.btnTestPageSetup.setOnClickListener {

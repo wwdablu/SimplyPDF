@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode: a dark action bar and lighter accents that read well on a dark background -->
+    <color name="colorPrimary">#1E2A29</color>
+    <color name="colorPrimaryDark">#121212</color>
+    <color name="colorAccent">#F48FB1</color>
+    <color name="sectionHeading">#80CBC4</color>
+</resources>

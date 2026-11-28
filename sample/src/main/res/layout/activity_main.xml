@@ -97,6 +97,11 @@
         style="@style/SampleButton"
         android:text="@string/test_custom_converters" />
 
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_test_showcase"
+        style="@style/SampleButton"
+        android:text="@string/test_showcase" />
+
     <androidx.appcompat.widget.AppCompatTextView
         style="@style/SectionHeading"
         android:text="@string/section_output" />

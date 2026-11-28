@@ -52,6 +52,10 @@ class MainActivity : AppCompatActivity() {
             TestWithJson().testWithJsonAndSetup(this)
         }
 
+        binding.btnTestShowcase.setOnClickListener {
+            TestShowcase(this)
+        }
+
         binding.btnTestCustomConverters.setOnClickListener {
             TestCustomConvert(this)
         }

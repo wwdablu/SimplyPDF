@@ -21,6 +21,7 @@
     <string name="test_with_json_payload">JSON payload</string>
     <string name="test_json_paper_setup">JSON with paper setup (A5 landscape)</string>
     <string name="test_custom_converters">JSON with custom converters</string>
+    <string name="test_showcase">2.2.0 showcase (from JSON)</string>
 
     <string name="section_output">Output</string>
     <string name="section_output_description">Besides a File, a PDF can be written to an OutputStream or a Uri.</string>

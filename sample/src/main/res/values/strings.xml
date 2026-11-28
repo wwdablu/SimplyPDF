@@ -4,11 +4,12 @@
     <string name="version_label">SimplyPDF %1$s</string>
 
     <string name="section_composers">Composers</string>
-    <string name="section_composers_description">Text (plain, styled and HTML, split across pages), images, tables (borders, alignment, widths in percent, merged cells, tall rows) and shapes. Each PDF has a header and a footer with page numbers.</string>
+    <string name="section_composers_description">Text (plain, styled and HTML, split across pages), images, tables (borders, alignment, widths in percent, merged cells, tall rows), shapes and fonts embedded in the PDF. Each PDF has a header and a footer with page numbers.</string>
     <string name="test_text_composer">Text</string>
     <string name="test_image_composer">Images</string>
     <string name="test_table_composer">Tables</string>
     <string name="test_shapes">Shapes</string>
+    <string name="test_fonts">Fonts</string>
 
     <string name="section_page">Page setup</string>
     <string name="section_page_description">Margins, a first page color, a page background color kept on pages created automatically, and newPage with a color.</string>

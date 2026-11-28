@@ -13,6 +13,7 @@ import com.wwdablu.soumya.simplypdf.composers.ImageComposer
 import com.wwdablu.soumya.simplypdf.composers.ShapeComposer
 import com.wwdablu.soumya.simplypdf.composers.TableComposer
 import com.wwdablu.soumya.simplypdf.composers.TextComposer
+import com.wwdablu.soumya.simplypdf.document.DocumentFonts
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
 import com.wwdablu.soumya.simplypdf.document.PageFooter
 import com.wwdablu.soumya.simplypdf.document.PageModifier
@@ -74,6 +75,9 @@ class SimplyPdfDocument internal constructor(
      * Footer drawn at the bottom of every page, from the page it is set on. Content on the page
      * stops above it. Set to null to stop drawing it.
      */
+    /** Fonts registered by name, for [com.wwdablu.soumya.simplypdf.composers.properties.TextProperties.font]. Their glyphs are embedded in the PDF. */
+    val fonts: DocumentFonts = DocumentFonts(context)
+
     var pageFooter: PageFooter? = null
         set(value) {
             field = value

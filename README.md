@@ -150,7 +150,9 @@ TextProperties are used to assign various properties that are associated with th
 | ------------------------------ |-------------|
 | textSize                       | Set the size of the text to be displayed |
 | textColor                      | Set the color of the text to be displayed with |
-| typeface                       | Typeface to be used to display the text content |
+| font                           | Name of a registered font, or of a system font family such as "serif" or "monospace" |
+| bold, italic                   | Bold or italic text; made artificially when the font has no such style |
+| typeface                       | Typeface to be used to display the text content, used instead of font when set |
 | alignment                      | Alignment of the center like Normal, Center, Opposite |
 | underline                      | Should the text be underlined |
 | strikethrough                  | Should the text be strikethrough |
@@ -172,6 +174,33 @@ write() and TextCell take any CharSequence, so Android styled text can mix bold,
 and underlines in one paragraph, for example a SpannableStringBuilder with StyleSpan or
 ForegroundColorSpan, or HtmlCompat.fromHtml("Total: <b>42</b>", HtmlCompat.FROM_HTML_MODE_COMPACT).
 In JSON, a text entry or text cell can have "html" instead of "content".
+
+## Fonts
+Fonts can be registered under a name, from a file, the app's assets, res/font or a Typeface, and text
+uses one through the font property. Only the glyphs the document uses are embedded in the PDF, so
+it looks the same in every PDF viewer, whether or not the font is installed there. TrueType and
+OpenType fonts are supported, and complex scripts such as Bengali, Hindi or Arabic are laid out by
+Android itself.
+~~~
+val document = SimplyPdf.with(context, File(context.filesDir, "invoice.pdf"))
+    .font("brand", FontSource.FromAsset("fonts/Brand-Regular.ttf"))
+    .font("signature", FontSource.FromFile(downloadedFontFile))
+    .build()
+// or later: document.fonts.register("heading", FontSource.FromResource(R.font.heading))
+
+document.text.write("Invoice", TextProperties().apply { font = "brand"; textSize = 28; bold = true })
+~~~
+A font that cannot be loaded throws an IllegalArgumentException when it is registered. A name that is
+not registered is looked up as a system font family. In styled text, a registered font is used by its
+name in a TypefaceSpan or in HTML, such as `<font face="brand">`, on Android 9 and later.
+
+In JSON, the "setup" entry names the fonts, a path starting with "/" or "file://" being a file and any
+other path a file in assets. Text properties use them with "font", along with "bold" and "italic":
+~~~
+{ "page" : [ { "type" : "setup", "fonts" : { "brand" : "fonts/Brand-Regular.ttf" } } ],
+  "contents" : [ { "type" : "text", "content" : "Invoice", "properties" : { "font" : "brand", "bold" : true } } ] }
+~~~
+A JSON font that cannot be loaded is skipped, and text using it gets the default font.
 
 ## ShapeComposer
 ShapeComposer draws lines, rectangles (optionally with rounded corners), circles, ovals and polygons.

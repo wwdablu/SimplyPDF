@@ -1,9 +1,12 @@
 package com.wwdablu.soumya.simplypdf.jsonengine
 
 import android.content.Context
+import android.net.Uri
+import android.util.Log
 import com.wwdablu.soumya.simplypdf.SimplyPdf
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
 import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
+import com.wwdablu.soumya.simplypdf.document.FontSource
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.base.PageConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.composerconverters.*
@@ -14,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 
 internal class SimplyJson(private val context: Context, private val payload: String) {
     
@@ -83,6 +87,7 @@ internal class SimplyJson(private val context: Context, private val payload: Str
 
         applyMetadata()
         applyPageBackgroundColor()
+        applyFonts()
 
         withContext(Dispatchers.IO) {
             parsePagePayload()
@@ -121,6 +126,33 @@ internal class SimplyJson(private val context: Context, private val payload: Str
 
         val current = simplyPdfDocument.documentInfo.metadata
         simplyPdfDocument.documentInfo.metadata = current?.overriddenBy(fromJson) ?: fromJson
+    }
+
+    /**
+     * Registers the "fonts" of the page setup, a name for each font:
+     * { "brand" : "fonts/Brand.ttf", "signature" : "/data/user/0/app/files/signature.ttf" }.
+     * A path starting with "/" or "file://" is a file, anything else a file in the app's assets.
+     * A font that cannot be loaded is skipped, and text using it gets the default font.
+     */
+    private fun applyFonts() {
+        val fonts = pageSetup()?.optJSONObject(Node.PAGE_SETUP_FONTS) ?: return
+        fonts.keys().forEach { name ->
+            val path = (fonts.opt(name) as? String)?.trim()
+            if (path.isNullOrEmpty()) {
+                Log.w("SimplyPdf", "Ignoring the font \"$name\": it needs the path of a font file.")
+                return@forEach
+            }
+            val source = when {
+                path.startsWith("file://") -> FontSource.FromFile(File(Uri.parse(path).path ?: path))
+                path.startsWith("/") -> FontSource.FromFile(File(path))
+                else -> FontSource.FromAsset(path)
+            }
+            try {
+                simplyPdfDocument.fonts.register(name, source)
+            } catch (e: IllegalArgumentException) {
+                Log.w("SimplyPdf", "Ignoring the font \"$name\": ${e.message}")
+            }
+        }
     }
 
     /**

@@ -12,6 +12,7 @@ import com.wwdablu.soumya.simplypdf.document.PageModifier
 import com.wwdablu.soumya.simplypdf.jsonengine.SimplyJson
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.base.PageConverter
+import com.wwdablu.soumya.simplypdf.document.FontSource
 import com.wwdablu.soumya.simplypdf.document.PageFooter
 import com.wwdablu.soumya.simplypdf.document.PdfOutput
 import java.io.File
@@ -84,6 +85,17 @@ class SimplyPdf private constructor(private val context: Context, output: PdfOut
      */
     fun pageFooter(footer: PageFooter) : SimplyPdf {
         pageFooter = footer
+        return this
+    }
+
+    /**
+     * Registers a font under a name, for text whose [com.wwdablu.soumya.simplypdf.composers.properties.TextProperties.font] is that name. The glyphs
+     * the document uses are embedded in the PDF.
+     *
+     * @throws IllegalArgumentException if the font is missing or is not a font file
+     */
+    fun font(name: String, source: FontSource) : SimplyPdf {
+        document.fonts.register(name, source)
         return this
     }
 

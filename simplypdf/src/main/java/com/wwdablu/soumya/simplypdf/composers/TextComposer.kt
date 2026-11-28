@@ -2,9 +2,14 @@ package com.wwdablu.soumya.simplypdf.composers
 
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Typeface
+import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextPaint
+import android.text.style.TypefaceSpan
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.Cell
@@ -300,8 +305,42 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor(properties.textColor)
             textSize = properties.textSize.toFloat()
-            typeface = properties.typeface
+            typeface = textTypeface(properties)
         }
+
+    /** The typeface of the text: the one set, or the named font, in bold or italic if asked for. */
+    private fun textTypeface(properties: TextProperties) : Typeface? {
+        val base = properties.typeface ?: simplyPdfDocument.fonts.resolve(properties.font)
+        val style = when {
+            properties.bold && properties.italic -> Typeface.BOLD_ITALIC
+            properties.bold -> Typeface.BOLD
+            properties.italic -> Typeface.ITALIC
+            else -> return base
+        }
+        return Typeface.create(base ?: Typeface.DEFAULT, style)
+    }
+
+    /**
+     * Styled text naming a registered font in a TypefaceSpan, such as `<font face="brand">`,
+     * drawn in that font. A TypefaceSpan only knows system fonts by name, so it is replaced with
+     * one holding the font itself, which needs Android 9.
+     */
+    private fun withRegisteredFonts(text: CharSequence) : CharSequence {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || text !is Spanned) return text
+        val spans = text.getSpans(0, text.length, TypefaceSpan::class.java)
+            .filter { span -> span.family?.let { simplyPdfDocument.fonts.isRegistered(it) } == true }
+        if (spans.isEmpty()) return text
+
+        return SpannableStringBuilder(text).apply {
+            spans.forEach { span ->
+                val start = getSpanStart(span)
+                val end = getSpanEnd(span)
+                val flags = getSpanFlags(span)
+                removeSpan(span)
+                setSpan(TypefaceSpan(simplyPdfDocument.fonts.registered(span.family!!)!!), start, end, flags)
+            }
+        }
+    }
 
     private fun hasBullet(properties: TextProperties) : Boolean =
         properties.bulletSymbol?.isNotBlank() == true
@@ -316,12 +355,13 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
     private fun buildTextLayout(text: CharSequence,
                                 properties: TextProperties,
                                 textPaint: TextPaint,
-                                width: Int) : StaticLayout =
-        StaticLayout.Builder.obtain(text, 0, 0, textPaint, width)
-            .setText(text)
+                                width: Int) : StaticLayout {
+        val fontText = withRegisteredFonts(text)
+        return StaticLayout.Builder.obtain(fontText, 0, fontText.length, textPaint, width)
             .setAlignment(properties.alignment ?: Layout.Alignment.ALIGN_NORMAL)
             .setIncludePad(false)
             .build()
+    }
 
     private fun setTextPaintProperties(textPaint: TextPaint, flag: Int, enable: Boolean) {
         if (enable) {

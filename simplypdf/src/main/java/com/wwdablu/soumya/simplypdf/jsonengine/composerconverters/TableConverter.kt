@@ -8,9 +8,11 @@ import com.wwdablu.soumya.simplypdf.composers.properties.TableProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.Cell
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.ImageCell
+import com.wwdablu.soumya.simplypdf.composers.properties.cell.ListCell
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.TextCell
 import com.wwdablu.soumya.simplypdf.jsonengine.Node
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
+import com.wwdablu.soumya.simplypdf.jsonengine.jsonList
 import com.wwdablu.soumya.simplypdf.jsonengine.jsonText
 import org.json.JSONObject
 import java.util.*
@@ -100,6 +102,10 @@ internal class TableConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCo
                     .submit()
                     .get()
                 ImageCell(bitmap, colImageProperties, cellWidth)
+            }
+            Node.TYPE_LIST -> {
+                val (items, listProperties) = jsonList(jsonObject)
+                ListCell(items, listProperties, cellWidth)
             }
             else -> {
                 TextCell("", TextProperties().apply { textSize = 0 },

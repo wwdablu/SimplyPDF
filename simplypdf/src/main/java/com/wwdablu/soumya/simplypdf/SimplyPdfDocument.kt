@@ -10,6 +10,7 @@ import android.print.pdf.PrintedPdfDocument
 import android.util.Log
 import androidx.annotation.ColorInt
 import com.wwdablu.soumya.simplypdf.composers.ImageComposer
+import com.wwdablu.soumya.simplypdf.composers.ListComposer
 import com.wwdablu.soumya.simplypdf.composers.ShapeComposer
 import com.wwdablu.soumya.simplypdf.composers.TableComposer
 import com.wwdablu.soumya.simplypdf.composers.TextComposer
@@ -44,6 +45,7 @@ class SimplyPdfDocument internal constructor(
     val image: ImageComposer by lazy { ImageComposer(this) }
     val table: TableComposer by lazy { TableComposer(this) }
     val shape: ShapeComposer by lazy { ShapeComposer(this) }
+    val list: ListComposer by lazy { ListComposer(this) }
 
     internal val pageModifiers: LinkedList<PageModifier> = LinkedList()
 

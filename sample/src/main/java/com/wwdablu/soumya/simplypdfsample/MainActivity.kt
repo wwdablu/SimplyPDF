@@ -68,6 +68,10 @@ class MainActivity : AppCompatActivity() {
             TestPageSetup(this)
         }
 
+        binding.btnTestLists.setOnClickListener {
+            TestLists(this)
+        }
+
         binding.btnTestFonts.setOnClickListener {
             TestFonts(this)
         }

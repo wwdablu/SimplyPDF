@@ -175,6 +175,44 @@ and underlines in one paragraph, for example a SpannableStringBuilder with Style
 ForegroundColorSpan, or HtmlCompat.fromHtml("Total: <b>42</b>", HtmlCompat.FROM_HTML_MODE_COMPACT).
 In JSON, a text entry or text cell can have "html" instead of "content".
 
+## ListComposer
+Draws bulleted, numbered, lettered and roman lists, with nested items. The markers are right aligned
+in one column, so "9." and "10." end at the same place and the text of every item starts at the same
+place; lines that wrap stay under the text. Items flow onto the next pages like text, and a marker
+always stays with the first line of its item.
+~~~
+document.list.draw(listOf(
+    ListItem("Prepare", listOf(ListItem("Gather the documents"), ListItem("Check the dates")),
+        childType = ListType.LOWER_LETTER),
+    ListItem(HtmlCompat.fromHtml("<b>Submit</b> the form", HtmlCompat.FROM_HTML_MODE_COMPACT)),
+    ListItem("Wait", textProperties = TextProperties().apply { textColor = "#C62828" })
+), ListProperties().apply {
+    type = ListType.NUMBER
+    textProperties = TextProperties().apply { textSize = 14 }
+})
+~~~
+| Property      | Usage |
+| ------------- | ----- |
+| type          | BULLET, NUMBER, LOWER_LETTER, UPPER_LETTER, LOWER_ROMAN or UPPER_ROMAN; nested items use the same type unless their parent's childType is set |
+| textProperties| Text properties of the items and markers, unless an item has its own |
+| start         | Number of the first item; nested lists start at 1 |
+| indent        | Space before the markers of the top level |
+| itemSpacing   | Space between items, 4 by default |
+| bulletSymbols | Bullets for each nesting level, "•", "◦" and "▪" by default |
+| numberFormat  | Format of numbered markers, where {n} is the number, "{n}." by default, such as "({n})" |
+
+A list can also go in a table cell with ListCell(items, listProperties, width).
+
+In JSON, a "list" entry, or a "list" cell in a table, has the same properties in lower case, with
+"listtype" for the type ("bullet", "number", "lowerletter", "upperletter", "lowerroman",
+"upperroman"), "bullets" for the bullet symbols and "properties" for the text properties. An item is
+a text, or an object with "content" or "html", its own "properties", and nested "items" with their
+own "listtype":
+~~~
+{ "type" : "list", "listtype" : "number", "start" : 1, "properties" : { "size" : 14 },
+  "items" : [ "Prepare", { "html" : "<b>Submit</b>", "listtype" : "lowerletter", "items" : [ "Online", "By post" ] } ] }
+~~~
+
 ## Fonts
 Fonts can be registered under a name, from a file, the app's assets, res/font or a Typeface, and text
 uses one through the font property. Only the glyphs the document uses are embedded in the PDF, so

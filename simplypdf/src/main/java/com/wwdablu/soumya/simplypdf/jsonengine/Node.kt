@@ -16,6 +16,15 @@ internal interface Node {
 
         const val TYPE_TEXT = "text"
         const val TYPE_IMAGE = "image"
+        const val TYPE_LIST = "list"
+
+        const val LIST_TYPE = "listtype"
+        const val LIST_ITEMS = "items"
+        const val LIST_START = "start"
+        const val LIST_INDENT = "indent"
+        const val LIST_ITEM_SPACING = "itemspacing"
+        const val LIST_NUMBER_FORMAT = "numberformat"
+        const val LIST_BULLETS = "bullets"
 
         const val COMPOSER_TEXT_CONTENT = "content"
         const val COMPOSER_TEXT_HTML = "html"

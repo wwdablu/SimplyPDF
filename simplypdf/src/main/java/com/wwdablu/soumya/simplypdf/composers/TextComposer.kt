@@ -18,8 +18,17 @@ import kotlin.math.ceil
 const val BULLET_SPACING = 10
 const val BOTTOM_SPACING = 5
 
+/** Space between a list marker and the text of its item. */
+const val MARKER_GAP = 6
+
 /** Clip extent to the sides of split text, large enough never to cut a line horizontally. */
 private const val CLIP_EXTENT = 100_000f
+
+/**
+ * A list marker, such as "•" or "12.", drawn right aligned in a column of [columnWidth] before the
+ * first line of the text. Every item of a list has the same column, so their text lines up.
+ */
+internal class ListMarker(val text: CharSequence, val columnWidth: Int)
 
 class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPdfDocument) {
 
@@ -53,6 +62,10 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      * @param yMargin Margin to be provided on the Y-axis on both the sides
      * @param cell Cell object within which the text is rendered. Can be null.
      * @param performDraw Whether actual draw will be called
+     * @param marker List marker drawn before the text instead of the bullet of the properties
+     * @param spacingAbove Space above text that is not in a cell, unless it starts the page
+     * @param spacingBelow Space below text that is not in a cell
+     * @param yShift Offset down from the top of the cell, for text in a cell
      */
     internal fun write(text: CharSequence,
               properties: TextProperties,
@@ -61,11 +74,15 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
               yMargin: Int,
               xShift: Int,
               cell: Cell?,
-              performDraw: Boolean) : Int {
+              performDraw: Boolean,
+              marker: ListMarker? = null,
+              spacingAbove: Int = DEFAULT_SPACING,
+              spacingBelow: Int = BOTTOM_SPACING,
+              yShift: Int = 0) : Int {
 
         val textPaint = createTextPaint(properties)
 
-        val widthAdjustForProperties = bulletWidth(properties, textPaint)
+        val widthAdjustForProperties = markerWidth(marker, properties, textPaint)
 
         //No room left for the text, for example a cell narrower than its margins: draw nothing
         val textWidth = pageWidth - widthAdjustForProperties - (xMargin * 2)
@@ -76,7 +93,14 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         var bulletMarker: StaticLayout? = null
         val isCellContent: Boolean = cell != null
 
-        if (hasBullet(properties)) {
+        if (marker != null) {
+            //Right aligned in its column, so that "9." and "10." end at the same place
+            bulletMarker = StaticLayout.Builder.obtain(marker.text, 0, marker.text.length, textPaint,
+                (marker.columnWidth - MARKER_GAP).coerceAtLeast(1))
+                .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
+                .setIncludePad(false)
+                .build()
+        } else if (hasBullet(properties)) {
             bulletMarker = StaticLayout.Builder.obtain(properties.getBulletSymbol(), 0, 0, textPaint,
                 simplyPdfDocument.usablePageWidth)
                 .setText(properties.getBulletSymbol())
@@ -91,7 +115,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         if (performDraw && !isCellContent) {
             return drawFlowing(staticLayout, bulletMarker, textPaint, properties,
                 (xShift + xMargin).toFloat() + simplyPdfDocument.startMargin, yMargin,
-                widthAdjustForProperties.toFloat())
+                widthAdjustForProperties.toFloat(), spacingAbove, spacingBelow)
         }
 
         //Text in a cell, or text that is only measured: the table decides where the cell goes
@@ -101,7 +125,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         if (performDraw) {
             drawLines(staticLayout, bulletMarker, textPaint, properties, 0, staticLayout.lineCount - 1,
                 (xShift + xMargin).toFloat(),
-                yMargin.toFloat() / 2f + simplyPdfDocument.pageContentHeight + textLineSpacing,
+                yMargin.toFloat() / 2f + simplyPdfDocument.pageContentHeight + textLineSpacing + yShift,
                 widthAdjustForProperties.toFloat())
         }
 
@@ -119,17 +143,17 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      */
     private fun drawFlowing(layout: StaticLayout, bullet: StaticLayout?, textPaint: TextPaint,
                             properties: TextProperties, x: Float, yMargin: Int,
-                            bulletWidth: Float) : Int {
+                            bulletWidth: Float, spacingAbove: Int, spacingBelow: Int) : Int {
 
         val document = simplyPdfDocument
-        var spacing = getTopSpacing(DEFAULT_SPACING)
+        var spacing = getTopSpacing(spacingAbove)
 
         //Move to a new page if the text fits there but not in the space left on this page
         if (!canFitContentInPage(spacing + layout.height) && !document.isAtPageStart &&
             DEFAULT_SPACING + layout.height <= document.newPageSpace) {
             document.continueOnNewPage()
             document.insertEmptyLines(1)
-            spacing = getTopSpacing(DEFAULT_SPACING)
+            spacing = getTopSpacing(spacingAbove)
         }
 
         val fullHeight = layout.height + spacing + yMargin
@@ -138,7 +162,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         if (canFitContentInPage(spacing + layout.height)) {
             drawLines(layout, bullet, textPaint, properties, 0, layout.lineCount - 1, x,
                 (document.pageContentHeight + spacing + yMargin).toFloat(), bulletWidth)
-            document.addContentHeight(fullHeight + BOTTOM_SPACING)
+            document.addContentHeight(fullHeight + spacingBelow)
             return fullHeight
         }
 
@@ -161,7 +185,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
                     //Not even one line fits in the space left: continue on a new page
                     document.continueOnNewPage()
                     document.insertEmptyLines(1)
-                    spacing = getTopSpacing(DEFAULT_SPACING)
+                    spacing = getTopSpacing(spacingAbove)
                     continue
                 }
                 //A single line taller than a whole page: draw it anyway so the text moves on
@@ -184,7 +208,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
                 }
                 document.insertEmptyLines(1)
             } else {
-                document.addContentHeight(used + BOTTOM_SPACING)
+                document.addContentHeight(used + spacingBelow)
             }
         }
 
@@ -203,7 +227,13 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         pageCanvas.save()
         pageCanvas.translate(x, y)
 
-        bullet?.draw(pageCanvas)
+        if (bullet != null) {
+            //On the baseline of the first line, which can be taller when it has larger spans
+            pageCanvas.save()
+            pageCanvas.translate(0f, (layout.getLineBaseline(0) - bullet.getLineBaseline(0)).toFloat())
+            bullet.draw(pageCanvas)
+            pageCanvas.restore()
+        }
 
         //Set after the bullet so that only the text is underlined or struck through
         setTextPaintProperties(textPaint, Paint.UNDERLINE_TEXT_FLAG, properties.underline)
@@ -226,10 +256,11 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      * of the cell. Used to split a table row between lines instead of through them.
      */
     internal fun cellLineBounds(text: CharSequence, properties: TextProperties, pageWidth: Int,
-                                xMargin: Int, yMargin: Int) : List<Pair<Int, Int>> {
+                                xMargin: Int, yMargin: Int,
+                                marker: ListMarker? = null) : List<Pair<Int, Int>> {
 
         val textPaint = createTextPaint(properties)
-        val textWidth = pageWidth - bulletWidth(properties, textPaint) - (xMargin * 2)
+        val textWidth = pageWidth - markerWidth(marker, properties, textPaint) - (xMargin * 2)
         if (textWidth <= 0) {
             return emptyList()
         }
@@ -282,10 +313,11 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
     internal fun measureContentWidth(text: CharSequence,
                                      properties: TextProperties,
                                      pageWidth: Int,
-                                     xMargin: Int) : Int {
+                                     xMargin: Int,
+                                     marker: ListMarker? = null) : Int {
 
         val textPaint = createTextPaint(properties)
-        val bulletWidth = bulletWidth(properties, textPaint)
+        val bulletWidth = markerWidth(marker, properties, textPaint)
         val availableWidth = pageWidth - bulletWidth - (xMargin * 2)
         if (availableWidth <= 0) {
             return 0
@@ -341,6 +373,17 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
             }
         }
     }
+
+    /** Width of a list marker in the font of the text, without the gap after it. */
+    internal fun measureMarker(marker: CharSequence, properties: TextProperties) : Int {
+        val textPaint = createTextPaint(properties)
+        return ceil(StaticLayout.Builder.obtain(marker, 0, marker.length, textPaint, CLIP_EXTENT.toInt())
+            .setIncludePad(false).build().getLineWidth(0)).toInt()
+    }
+
+    /** Width taken before the text: the list marker column, or else the bullet of the properties. */
+    private fun markerWidth(marker: ListMarker?, properties: TextProperties, textPaint: TextPaint) : Int =
+        marker?.columnWidth ?: bulletWidth(properties, textPaint)
 
     private fun hasBullet(properties: TextProperties) : Boolean =
         properties.bulletSymbol?.isNotBlank() == true

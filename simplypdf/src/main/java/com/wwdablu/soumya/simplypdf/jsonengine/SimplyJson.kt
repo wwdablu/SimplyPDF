@@ -49,6 +49,9 @@ internal class SimplyJson(private val context: Context, private val payload: Str
             SpaceConverter(simplyPdfDocument).apply {
                 map[getTypeHandler()] = this
             }
+            ListConverter(simplyPdfDocument).apply {
+                map[getTypeHandler()] = this
+            }
             ShapeConverter(simplyPdfDocument).apply {
                 map[getTypeHandler()] = this
             }

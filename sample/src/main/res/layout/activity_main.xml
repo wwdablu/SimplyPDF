@@ -56,6 +56,11 @@
         style="@style/SampleButton"
         android:text="@string/test_fonts" />
 
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_test_lists"
+        style="@style/SampleButton"
+        android:text="@string/test_lists" />
+
     <androidx.appcompat.widget.AppCompatTextView
         style="@style/SectionHeading"
         android:text="@string/section_page" />

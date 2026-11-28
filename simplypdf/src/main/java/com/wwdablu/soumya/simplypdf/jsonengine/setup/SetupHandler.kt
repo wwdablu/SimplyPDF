@@ -2,6 +2,7 @@ package com.wwdablu.soumya.simplypdf.jsonengine.setup
 
 import android.graphics.Color
 import android.print.PrintAttributes
+import android.util.Log
 import com.google.gson.Gson
 import com.wwdablu.soumya.simplypdf.SimplyPdf
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
@@ -24,8 +25,18 @@ internal class SetupHandler(private val simplyPdf: SimplyPdf,
             Margin(setupInfo.margin.start, setupInfo.margin.top, setupInfo.margin.end, setupInfo.margin.bottom)
         })
 
-        simplyPdf.paperSize(PrintAttributes.MediaSize.ISO_A4)
-        simplyPdf.colorMode(DocumentInfo.ColorMode.COLOR)
+        //Paper, orientation and color mode default to A4, portrait and color
+        simplyPdf.paperSize(PaperSize.parse(setupInfo.paperSize) ?: PrintAttributes.MediaSize.ISO_A4)
+        simplyPdf.paperOrientation(when (setupInfo.orientation?.trim()?.lowercase()) {
+            "landscape" -> DocumentInfo.Orientation.LANDSCAPE
+            null, "", "portrait" -> DocumentInfo.Orientation.PORTRAIT
+            else -> DocumentInfo.Orientation.PORTRAIT.also { warn("orientation", setupInfo.orientation) }
+        })
+        simplyPdf.colorMode(when (setupInfo.colorMode?.trim()?.lowercase()) {
+            "mono", "monochrome" -> DocumentInfo.ColorMode.MONO
+            null, "", "color", "colour" -> DocumentInfo.ColorMode.COLOR
+            else -> DocumentInfo.ColorMode.COLOR.also { warn("colormode", setupInfo.colorMode) }
+        })
         parseJsonColor(setupInfo.pageBackgroundColor, Node.PAGE_SETUP_PAGE_BACKGROUND_COLOR)
             ?.let { simplyPdf.pageBackgroundColor(it) }
 
@@ -34,4 +45,7 @@ internal class SetupHandler(private val simplyPdf: SimplyPdf,
 
         return simplyPdf.build()
     }
+
+    private fun warn(key: String, value: String?) =
+        Log.w("SimplyPdf", "Ignoring \"$key\": \"$value\" is not a valid value.")
 }

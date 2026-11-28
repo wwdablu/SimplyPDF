@@ -50,6 +50,10 @@ class MainActivity : AppCompatActivity() {
             TestPageSetup(this)
         }
 
+        binding.btnTestUriOutput.setOnClickListener {
+            TestUriOutput(this)
+        }
+
         binding.btnTestMetadata.setOnClickListener {
             TestMetadata(this, readMetadataFields())
         }

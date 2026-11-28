@@ -14,6 +14,7 @@ import com.wwdablu.soumya.simplypdf.composers.TableComposer
 import com.wwdablu.soumya.simplypdf.composers.TextComposer
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
 import com.wwdablu.soumya.simplypdf.document.PageModifier
+import com.wwdablu.soumya.simplypdf.document.PdfOutput
 import com.wwdablu.soumya.simplypdf.document.PdfMetadataWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,7 +28,7 @@ import java.util.*
  */
 class SimplyPdfDocument internal constructor(
     internal val context: Context,
-    private val document: File
+    private val output: PdfOutput
 ) {
     val documentInfo: DocumentInfo = DocumentInfo()
 
@@ -123,8 +124,7 @@ class SimplyPdfDocument internal constructor(
                 ensureNotFinished()
                 try {
                     pdfDocument.finishPage(currentPage)
-                    FileOutputStream(document).use { pdfDocument.writeTo(it) }
-                    writeMetadata()
+                    writeOutput()
                 } finally {
                     pdfDocument.close()
                     finished = true
@@ -134,9 +134,43 @@ class SimplyPdfDocument internal constructor(
         }
     }
 
-    private fun writeMetadata() {
+    /**
+     * Writes the PDF to the output. A file is written directly. For a stream or a Uri the PDF is
+     * first written to a temporary file, so that the metadata can be added to it, and then copied.
+     */
+    private fun writeOutput() {
+        when (output) {
+            is PdfOutput.ToFile -> writePdfFile(output.file)
+            is PdfOutput.ToStream -> writeThroughTempFile { temp ->
+                temp.inputStream().use { it.copyTo(output.stream) }
+                output.stream.flush()
+            }
+            is PdfOutput.ToUri -> writeThroughTempFile { temp ->
+                output.openUri(context, output.uri).use { stream ->
+                    temp.inputStream().use { it.copyTo(stream) }
+                }
+            }
+        }
+    }
+
+    private fun writePdfFile(file: File) {
+        FileOutputStream(file).use { pdfDocument.writeTo(it) }
+        writeMetadata(file)
+    }
+
+    private fun writeThroughTempFile(copy: (File) -> Unit) {
+        val temp = File.createTempFile("simplypdf", ".pdf", context.cacheDir)
+        try {
+            writePdfFile(temp)
+            copy(temp)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    private fun writeMetadata(file: File) {
         val metadata = documentInfo.metadata ?: return
-        if (!PdfMetadataWriter.append(document, metadata, PRODUCER)) {
+        if (!PdfMetadataWriter.append(file, metadata, PRODUCER)) {
             Log.w(TAG, "Metadata not added: the PDF does not end with the expected trailer.")
         }
     }

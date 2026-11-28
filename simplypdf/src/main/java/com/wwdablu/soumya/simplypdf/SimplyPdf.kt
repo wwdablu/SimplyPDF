@@ -1,6 +1,7 @@
 package com.wwdablu.soumya.simplypdf
 
 import android.content.Context
+import android.net.Uri
 import android.print.PrintAttributes
 import androidx.annotation.ColorInt
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
@@ -11,11 +12,13 @@ import com.wwdablu.soumya.simplypdf.document.PageModifier
 import com.wwdablu.soumya.simplypdf.jsonengine.SimplyJson
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.base.PageConverter
+import com.wwdablu.soumya.simplypdf.document.PdfOutput
 import java.io.File
+import java.io.OutputStream
 
-class SimplyPdf private constructor(private val context: Context, outputPdf: File) {
+class SimplyPdf private constructor(private val context: Context, output: PdfOutput) {
 
-    private val document: SimplyPdfDocument = SimplyPdfDocument(context, outputPdf)
+    private val document: SimplyPdfDocument = SimplyPdfDocument(context, output)
 
     private var firstPageBgColor: Int? = null
 
@@ -81,7 +84,26 @@ class SimplyPdf private constructor(private val context: Context, outputPdf: Fil
     companion object {
         @kotlin.jvm.JvmStatic
         fun with(context: Context, outputPdf: File): SimplyPdf {
-            return SimplyPdf(context, outputPdf)
+            return SimplyPdf(context, PdfOutput.ToFile(outputPdf))
+        }
+
+        /**
+         * Writes the PDF to a stream when [SimplyPdfDocument.finish] is called. The stream is
+         * flushed but not closed; closing it is up to the caller.
+         */
+        @kotlin.jvm.JvmStatic
+        fun with(context: Context, outputStream: OutputStream): SimplyPdf {
+            return SimplyPdf(context, PdfOutput.ToStream(outputStream))
+        }
+
+        /**
+         * Writes the PDF to a Uri when [SimplyPdfDocument.finish] is called, such as one from
+         * MediaStore or the Storage Access Framework, replacing what is there. SimplyPDF opens
+         * and closes the stream for it.
+         */
+        @kotlin.jvm.JvmStatic
+        fun with(context: Context, outputUri: Uri): SimplyPdf {
+            return SimplyPdf(context, PdfOutput.ToUri(outputUri))
         }
 
         @kotlin.jvm.JvmStatic
@@ -104,7 +126,33 @@ class SimplyPdf private constructor(private val context: Context, outputPdf: Fil
             pageConverters: List<PageConverter>? = null,
             composerConverters: List<ComposerConverter>? = null
         ) {
-            SimplyJson(context, payload).generateWith(SimplyPdf(context, outputPdf),
+            SimplyJson(context, payload).generateWith(with(context, outputPdf),
+                pageConverters, composerConverters)
+        }
+
+        /** Generates the PDF from the JSON payload into a stream, which is flushed but not closed. */
+        @JvmStatic
+        suspend fun usingJson(
+            context: Context,
+            outputStream: OutputStream,
+            payload: String,
+            pageConverters: List<PageConverter>? = null,
+            composerConverters: List<ComposerConverter>? = null
+        ) {
+            SimplyJson(context, payload).generateWith(with(context, outputStream),
+                pageConverters, composerConverters)
+        }
+
+        /** Generates the PDF from the JSON payload into a Uri, replacing what is there. */
+        @JvmStatic
+        suspend fun usingJson(
+            context: Context,
+            outputUri: Uri,
+            payload: String,
+            pageConverters: List<PageConverter>? = null,
+            composerConverters: List<ComposerConverter>? = null
+        ) {
+            SimplyJson(context, payload).generateWith(with(context, outputUri),
                 pageConverters, composerConverters)
         }
     }

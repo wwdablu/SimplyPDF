@@ -28,6 +28,14 @@ simplyPdfDocument = SimplyPdf.with(this, new File(Environment.getExternalStorage
     .build();
 ~~~  
 
+Instead of a File, the PDF can be written to an OutputStream or a Uri, such as one from MediaStore
+or the Storage Access Framework, which works with Android's scoped storage:
+~~~
+SimplyPdf.with(context, outputStream)   // flushed, but closing it is up to you
+SimplyPdf.with(context, uri)            // opened, replaced and closed by SimplyPDF
+~~~
+usingJson() accepts a File, an OutputStream or a Uri in the same way.
+
 The above setup means that a PDF document named test will be created in the external directory. The PDF document will be in color mode with the paper size as A4. The specified margins will be used and the print orientation will be portrait.
 Also the background color of the first page will be white in color. Along with it page modifiers are also supported.
 They are applied to each of the pages when created. One example (provided support by the library) is a page header. This
@@ -445,7 +453,10 @@ CoroutineScope(Dispatchers.IO).launch(exceptionHandler) {
 This will generate the PDF with the provided JSON.
 
 Both "page" and "contents" are optional. Without a "setup" entry in "page", the default page setup is
-used. In the "setup" entry, "backgroundcolor" is the color of the first page and "pagebackgroundcolor"
+used. The "setup" entry can set the paper with "papersize": a name such as "A4", "A5", "LETTER" or
+"LEGAL" (any PrintAttributes.MediaSize constant, such as "ISO_B5"), or { "width" : 100, "height" : 150 }
+in millimetres. "orientation" is "portrait" or "landscape", and "colormode" is "color" or "mono".
+They default to A4, portrait and color. In the "setup" entry, "backgroundcolor" is the color of the first page and "pagebackgroundcolor"
 the color of every page. A "newpage" entry can have its own "backgroundcolor". Colors that are not
 valid are ignored. The "setup" entry can also have a "metadata" object with the same properties as
 DocumentMetadata, for example `"metadata" : { "title" : "Annual Report", "keywords" : [ "report" ] }`. A "properties" object can be left out of any entry to use the default properties. The same

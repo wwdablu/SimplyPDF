@@ -23,6 +23,7 @@ internal interface Node {
         const val COMPOSER_TABLE_CONTENTS = "contents"
         const val COMPOSER_TABLE_ROW = "row"
         const val COMPOSER_TABLE_WIDTH = "width"
+        const val COMPOSER_TABLE_ROW_SPAN = "rowspan"
 
         const val SPACE_HEIGHT = "height"
     }

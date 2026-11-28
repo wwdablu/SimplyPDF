@@ -15,7 +15,8 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
 
     /**
      * Draws the table. Cells with a width of 0 or less are ignored, and a row left without any
-     * cells is not drawn.
+     * cells is not drawn. A cell with a [Cell.rowSpan] above 1 covers that many rows; the rows
+     * below it leave out a cell at its position.
      *
      * @param cellList Rows of the table, each a list of its cells
      * @param properties TableProperties to use
@@ -33,8 +34,6 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
         //Cells need the document to resolve their size, such as MATCH_PARENT
         rows.forEach { row -> row.forEach { it.setDocument(simplyPdfDocument) } }
 
-        var largestHeight: Int
-        var rowIndex = 0
         val rowCount = rows.size
         var alignTranslate = 0
 
@@ -47,48 +46,157 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
             }
         }
 
-        rows.forEach { rowCellList ->
+        val placed = placeCells(rows)
 
-            largestHeight = getLargestCellSize(rowCellList)
+        var rowIndex = 0
+        while (rowIndex < rowCount) {
 
-            //Move to a new page if the row fits there but not in the space left on this page
-            if (!canFitContentInPage(largestHeight) && !simplyPdfDocument.isAtPageStart &&
-                largestHeight <= simplyPdfDocument.newPageSpace) {
-                simplyPdfDocument.continueOnNewPage()
-                simplyPdfDocument.insertEmptyLines(1)
-            }
+            val groupEnd = groupEnd(placed, rowIndex)
+            val first = rowIndex
 
-            if (canFitContentInPage(largestHeight)) {
-                drawRowPart(rowCellList, 0, largestHeight, false, alignTranslate, rowIndex,
-                    rowCount, properties)
-                simplyPdfDocument.addContentHeight(largestHeight)
+            if (groupEnd == rowIndex && placed.none { it.firstRow == rowIndex && it.lastRow > rowIndex }) {
+                //A row without merged cells: drawn as before
+                val row = rows[rowIndex]
+                drawBlock(getLargestCellSize(row), row.flatMap { it.lineBounds() }) { offset, height, clip ->
+                    drawRowPart(row, offset, height, clip, alignTranslate, first, rowCount, properties)
+                }
             } else {
-                drawSplitRow(rowCellList, largestHeight, alignTranslate, rowIndex, rowCount, properties)
+                //Rows joined by merged cells are drawn together as one group
+                val group = RowGroup(placed.filter { it.firstRow in first..groupEnd }, first, groupEnd)
+                drawBlock(group.height, group.lineBounds()) { offset, height, clip ->
+                    drawGroupPart(group, offset, height, clip, alignTranslate, rowCount, properties)
+                }
             }
 
-            rowIndex++
+            rowIndex = groupEnd + 1
+        }
+    }
+
+    /** A cell placed in the table: its position from the left of the table and the rows it covers. */
+    internal class PlacedCell(val cell: Cell, val x: Int, val width: Int, val firstRow: Int, val lastRow: Int)
+
+    /**
+     * Places every cell of the table. Cells of a row are placed left to right; a position still
+     * covered by a merged cell from a row above is skipped, so the next cell is placed after it.
+     */
+    internal fun placeCells(rows: List<List<Cell>>) : List<PlacedCell> {
+
+        val placed = mutableListOf<PlacedCell>()
+
+        rows.forEachIndexed { rowIndex, row ->
+            var x = 0
+            row.forEach { cell ->
+                //Skip the positions taken by merged cells from the rows above
+                var covering = placed.firstOrNull { it.covers(rowIndex, x) }
+                while (covering != null) {
+                    x = covering.x + covering.width
+                    covering = placed.firstOrNull { it.covers(rowIndex, x) }
+                }
+
+                val width = cell.getCellWidth()
+                val lastRow = (rowIndex + cell.rowSpan - 1).coerceAtMost(rows.size - 1)
+                placed.add(PlacedCell(cell, x, width, rowIndex, lastRow))
+                x += width
+            }
+        }
+        return placed
+    }
+
+    private fun PlacedCell.covers(row: Int, position: Int) : Boolean =
+        firstRow < row && row <= lastRow && position >= x && position < x + width
+
+    /** Last row of the group starting at [first]: rows joined by merged cells belong together. */
+    private fun groupEnd(placed: List<PlacedCell>, first: Int) : Int {
+        var end = first
+        var row = first
+        while (row <= end) {
+            placed.filter { it.firstRow == row }.forEach { end = maxOf(end, it.lastRow) }
+            row++
+        }
+        return end
+    }
+
+    /**
+     * Rows joined by merged cells. Each row is as tall as its tallest cell that is not merged;
+     * when a merged cell needs more room than the rows it covers, its last row grows.
+     */
+    private inner class RowGroup(val cells: List<PlacedCell>, val firstRow: Int, val lastRow: Int) {
+
+        /** Height of each row of the group, and its top measured from the top of the group. */
+        val rowHeights = IntArray(lastRow - firstRow + 1)
+        val rowTops = IntArray(lastRow - firstRow + 1)
+        val height: Int
+
+        init {
+            cells.filter { it.firstRow == it.lastRow }.forEach {
+                val index = it.firstRow - firstRow
+                rowHeights[index] = maxOf(rowHeights[index], it.cell.getCellHeight())
+            }
+            cells.filter { it.lastRow > it.firstRow }.sortedBy { it.lastRow - it.firstRow }.forEach {
+                val covered = (it.firstRow..it.lastRow).sumOf { row -> rowHeights[row - firstRow] }
+                val needed = it.cell.getCellHeight()
+                if (covered < needed) {
+                    rowHeights[it.lastRow - firstRow] += needed - covered
+                }
+            }
+            for (index in 1 until rowTops.size) {
+                rowTops[index] = rowTops[index - 1] + rowHeights[index - 1]
+            }
+            height = rowHeights.sum()
+        }
+
+        fun top(cell: PlacedCell) = rowTops[cell.firstRow - firstRow]
+
+        fun bottom(cell: PlacedCell) = rowTops[cell.lastRow - firstRow] + rowHeights[cell.lastRow - firstRow]
+
+        /** Lines of text of every cell, measured from the top of the group. */
+        fun lineBounds() : List<Pair<Int, Int>> = cells.flatMap { placedCell ->
+            placedCell.cell.lineBounds().map { (top, bottom) -> top + top(placedCell) to bottom + top(placedCell) }
+        }
+
+        /** Whether the right edge of the cell is the right edge of the table in the rows it covers. */
+        fun isRightmost(cell: PlacedCell) : Boolean {
+            val right = cell.x + cell.width
+            return cells.none { it !== cell && it.firstRow <= cell.lastRow && it.lastRow >= cell.firstRow &&
+                    it.x + it.width > right }
         }
     }
 
     /**
-     * Draws a row taller than a page in parts, as many pages as needed, starting in the space left
-     * on the current page. Each part has the row's borders. A part ends at a line of text where
-     * possible, so that lines are not cut in half; only an image, or a single line taller than a
-     * page, is cut.
+     * Draws a row or a group of rows [height] tall at the current position. It moves to a new page
+     * if it fits there but not in the space left on this page. If it is taller than a page it is
+     * split, as many pages as needed, starting in the space left on the current page; each part
+     * ends at a line of text where possible, so that lines are not cut in half.
+     *
+     * @param draw Draws the part from the given offset down, of the given height, clipping the
+     * rest away when asked to
      */
-    private fun drawSplitRow(row: List<Cell>, rowHeight: Int, alignTranslate: Int, rowIndex: Int,
-                             rowCount: Int, properties: TableProperties) {
+    private fun drawBlock(height: Int, lines: List<Pair<Int, Int>>,
+                          draw: (offset: Int, height: Int, clip: Boolean) -> Unit) {
 
         val document = simplyPdfDocument
-        var offset = 0
 
-        while (offset < rowHeight) {
+        //Move to a new page if it fits there but not in the space left on this page
+        if (!canFitContentInPage(height) && !document.isAtPageStart && height <= document.newPageSpace) {
+            document.continueOnNewPage()
+            document.insertEmptyLines(1)
+        }
+
+        if (canFitContentInPage(height)) {
+            draw(0, height, false)
+            document.addContentHeight(height)
+            return
+        }
+
+        //Taller than a page: draw it in parts
+        var offset = 0
+        while (offset < height) {
 
             val space = document.usablePageHeight - document.pageContentHeight
-            var part = minOf(rowHeight - offset, space)
+            var part = minOf(height - offset, space)
 
-            if (part < rowHeight - offset) {
-                val breakAt = lineSafeBreak(row, offset, offset + part)
+            if (part < height - offset) {
+                val breakAt = lineSafeBreak(lines, offset, offset + part)
                 if (breakAt > offset) {
                     part = breakAt - offset
                 } else if (!document.isAtPageStart) {
@@ -97,18 +205,18 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                     document.insertEmptyLines(1)
                     continue
                 }
-                //Otherwise a line taller than the page: cut through it so the row moves on
+                //Otherwise a line taller than the page: cut through it so the table moves on
             }
 
             if (part <= 0) {
-                //No room at all, even at the start of a page: draw the rest so the row moves on
-                part = rowHeight - offset
+                //No room at all, even at the start of a page: draw the rest so the table moves on
+                part = height - offset
             }
 
-            drawRowPart(row, offset, part, true, alignTranslate, rowIndex, rowCount, properties)
+            draw(offset, part, true)
             offset += part
 
-            if (offset < rowHeight) {
+            if (offset < height) {
                 //Adding the height can start a new page by itself when the page is full
                 val page = document.currentPageNumber
                 document.addContentHeight(part)
@@ -153,15 +261,94 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
     }
 
     /**
-     * Moves a break at [to] up to the top of any line of text it would cut, in any cell of the
-     * row, but not above [from]. Lines that already start above [from] cannot be kept whole and
-     * are ignored.
+     * Draws the part of the group from [offset] down, [height] tall, at the current position. Each
+     * cell is drawn at the top of its first row, and has its own borders, so that no border runs
+     * across a merged cell. When [clip] is set, the rest of the group is clipped away and the part
+     * is closed with a border at the page break.
+     */
+    private fun drawGroupPart(group: RowGroup, offset: Int, height: Int, clip: Boolean,
+                              alignTranslate: Int, rowCount: Int, properties: TableProperties) {
+
+        val canvas = pageCanvas
+        val top = simplyPdfDocument.pageContentHeight.toFloat()
+        val left = (simplyPdfDocument.startMargin + alignTranslate).toFloat()
+
+        canvas.save()
+        if (clip) {
+            canvas.clipRect(0f, top, simplyPdfDocument.currentPage.info.pageWidth.toFloat(), top + height)
+            canvas.translate(0f, -offset.toFloat())
+        }
+
+        group.cells.forEach {
+            canvas.save()
+            canvas.translate(0f, group.top(it).toFloat())
+            it.cell.render(left.toInt() + it.x)
+            canvas.restore()
+        }
+
+        if (properties.drawBorder) {
+            borderPainter.color = Color.parseColor(properties.borderColor)
+            group.cells.forEach {
+                drawCellBorders(canvas, properties,
+                    left + it.x, top + group.top(it), left + it.x + it.width, top + group.bottom(it),
+                    isFirstColumn = it.x == 0, isLastColumn = group.isRightmost(it),
+                    isFirstRow = it.firstRow == 0, isLastRow = it.lastRow == rowCount - 1)
+            }
+        }
+        canvas.restore()
+
+        //Close each part of a split group with a border at the page break
+        if (clip && properties.drawBorder) {
+            val right = left + group.cells.maxOf { it.x + it.width }
+            if (offset > 0 && hasHorizontalEdge(properties, isOuter = false)) {
+                canvas.drawLine(left, top, right, top, borderPainter)
+            }
+            if (offset + height < group.height && hasHorizontalEdge(properties, isOuter = false)) {
+                canvas.drawLine(left, top + height, right, top + height, borderPainter)
+            }
+        }
+    }
+
+    /** Draws the borders of one cell, following the border style like the rows of the table do. */
+    private fun drawCellBorders(canvas: Canvas, properties: TableProperties,
+                                left: Float, top: Float, right: Float, bottom: Float,
+                                isFirstColumn: Boolean, isLastColumn: Boolean,
+                                isFirstRow: Boolean, isLastRow: Boolean) {
+
+        //The left border is drawn by the first column only; other cells share their neighbour's right border
+        if (isFirstColumn && hasVerticalEdge(properties, isOuter = true)) {
+            canvas.drawLine(left, top, left, bottom, borderPainter)
+        }
+        if (hasHorizontalEdge(properties, isOuter = isFirstRow)) {
+            canvas.drawLine(left, top, right, top, borderPainter)
+        }
+        if (hasVerticalEdge(properties, isOuter = isLastColumn)) {
+            canvas.drawLine(right, top, right, bottom, borderPainter)
+        }
+        if (hasHorizontalEdge(properties, isOuter = isLastRow)) {
+            canvas.drawLine(right, bottom, left, bottom, borderPainter)
+        }
+    }
+
+    private fun hasVerticalEdge(prop: TableProperties, isOuter: Boolean) : Boolean =
+        prop.hasBorder(TableProperties.BORDER_ALL) || prop.hasBorder(TableProperties.BORDER_VERTICAL) ||
+                (prop.hasBorder(TableProperties.BORDER_INNER) && !isOuter) ||
+                (prop.hasBorder(TableProperties.BORDER_OUTER) && isOuter)
+
+    private fun hasHorizontalEdge(prop: TableProperties, isOuter: Boolean) : Boolean =
+        prop.hasBorder(TableProperties.BORDER_ALL) || prop.hasBorder(TableProperties.BORDER_HORIZONTAL) ||
+                (prop.hasBorder(TableProperties.BORDER_INNER) && !isOuter) ||
+                (prop.hasBorder(TableProperties.BORDER_OUTER) && isOuter)
+
+    /**
+     * Moves a break at [to] up to the top of any line of text it would cut, but not above [from].
+     * Lines that already start above [from] cannot be kept whole and are ignored.
      *
      * @return The break, or [from] or less if no line boundary is available
      */
-    private fun lineSafeBreak(row: List<Cell>, from: Int, to: Int) : Int {
+    private fun lineSafeBreak(allLines: List<Pair<Int, Int>>, from: Int, to: Int) : Int {
 
-        val lines = row.flatMap { it.lineBounds() }.filter { (top, _) -> top > from }
+        val lines = allLines.filter { (top, _) -> top > from }
         var breakAt = to
         var moved = true
         while (moved) {

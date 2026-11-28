@@ -301,6 +301,58 @@ object JSONStruct {
                         "width" : 1,
                         "color" : "#000000"
                     }
+                },
+                {
+                    "type" : "space",
+                    "height" : 25
+                },
+                {
+                    "type" : "text",
+                    "content" : "Merged cells: \"rowspan\" (GitHub issue #47)",
+                    "properties" : {
+                        "size" : 16,
+                        "color" : "#000000"
+                    }
+                },
+                {
+                    "type" : "table",
+                    "contents" : [
+                        {
+                            "row" : [
+                                {"type" : "text", "content" : "Column 1 merged over 3 rows", "width" : 16, "properties" : {"size" : 9}, "rowspan" : 3},
+                                {"type" : "text", "content" : "C2 R1", "width" : 14, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "Column 3 merged over 3 rows", "width" : 9, "properties" : {"size" : 9}, "rowspan" : 3},
+                                {"type" : "text", "content" : "Column 4 merged over 3 rows", "width" : 11, "properties" : {"size" : 9}, "rowspan" : 3},
+                                {"type" : "text", "content" : "Column 5 merged over 3 rows", "width" : 11, "properties" : {"size" : 9}, "rowspan" : 3},
+                                {"type" : "text", "content" : "C6 R1", "width" : 7, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C7 R1", "width" : 11, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C8 R1", "width" : 11, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C9 R1", "width" : 10, "properties" : {"size" : 9}}
+                            ]
+                        },
+                        {
+                            "row" : [
+                                {"type" : "text", "content" : "C2 R2", "width" : 14, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C6 R2", "width" : 7, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C7 R2", "width" : 11, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C8 R2", "width" : 11, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C9 R2", "width" : 10, "properties" : {"size" : 9}}
+                            ]
+                        },
+                        {
+                            "row" : [
+                                {"type" : "text", "content" : "C2 R3", "width" : 14, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C6 R3", "width" : 7, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C7 R3", "width" : 11, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C8 R3", "width" : 11, "properties" : {"size" : 9}},
+                                {"type" : "text", "content" : "C9 R3", "width" : 10, "properties" : {"size" : 9}}
+                            ]
+                        }
+                    ],
+                    "properties" : {
+                        "width" : 1,
+                        "color" : "#000000"
+                    }
                 }
             ]
         }

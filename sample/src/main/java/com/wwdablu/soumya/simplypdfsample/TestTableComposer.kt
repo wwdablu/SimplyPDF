@@ -227,6 +227,7 @@ class TestTableComposer(context: Context) : CommonActions(context) {
         simplyPdfDocument.table.draw(rows, properties)
 
         testTallTableRow()
+        testMergedCells()
         finishDoc()
     }
 
@@ -259,6 +260,53 @@ class TestTableComposer(context: Context) : CommonActions(context) {
             borderColor = "#000000"
             borderWidth = 1
         })
+    }
+
+    /**
+     * Cells merged vertically with rowSpan, as asked for in GitHub issue #47. The rows below a
+     * merged cell leave out a cell at its position.
+     */
+    private fun testMergedCells() {
+
+        simplyPdfDocument.newPage()
+        val title = TextProperties().apply {
+            textColor = "#000000"
+            textSize = 14
+        }
+        val small = TextProperties().apply {
+            textColor = "#000000"
+            textSize = 9
+        }
+
+        //The table from the issue: columns 1, 3, 4 and 5 merged over three rows
+        simplyPdfDocument.text.write("Merged cells with rowSpan (GitHub issue #47)", title)
+        val widths = listOf(16, 14, 9, 11, 11, 7, 11, 11, 10).map { simplyPdfDocument.usablePageWidth * it / 100 }
+        val merged = setOf(0, 2, 3, 4)
+        fun row(number: Int) = widths.indices
+            .filter { number == 1 || it !in merged }
+            .map { column ->
+                if (column in merged) {
+                    TextCell("Column ${column + 1} merged over 3 rows", small, widths[column]).apply { rowSpan = 3 }
+                } else {
+                    TextCell("C${column + 1} R$number", small, widths[column])
+                }
+            }
+        simplyPdfDocument.table.draw(listOf(row(1), row(2), row(3)), TableProperties())
+
+        //A merged cell with more text than its rows have room for: the last row it covers grows
+        simplyPdfDocument.insertEmptySpace(24)
+        simplyPdfDocument.text.write("A merged cell taller than the rows it covers", title)
+        val third = simplyPdfDocument.usablePageWidth / 3
+        simplyPdfDocument.table.draw(listOf(
+            listOf(TextCell("Category", title, third), TextCell("Item", title, third), TextCell("Price", title, third)),
+            listOf(TextCell("Fruit. This description is longer than the two rows next to it, " +
+                    "so the last of those rows grows to make room for it.", title, third).apply { rowSpan = 2 },
+                TextCell("Apple", title, third), TextCell("10", title, third)),
+            listOf(TextCell("Banana", title, third), TextCell("5", title, third)),
+            listOf(TextCell("Vegetables", title, third).apply { rowSpan = 2 },
+                TextCell("Carrot", title, third), TextCell("4", title, third)),
+            listOf(TextCell("Potato", title, third), TextCell("3", title, third))
+        ), TableProperties())
     }
 
     private fun testTableBorders() {

@@ -28,18 +28,33 @@ internal class TableConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCo
         //A missing contents or row array is treated as empty
         val rowArray = composeJsonObject.optJSONArray(Node.COMPOSER_TABLE_CONTENTS) ?: return
         val rowCount = rowArray.length()
+
+        //Cells spanning down from rows above: their width in percent and how many rows they still cover
+        val spans = mutableListOf<IntArray>()
+
         for (rowIndex in 0 until rowCount) {
             val rowObject = rowArray.optJSONObject(rowIndex) ?: continue
             val columnArray = rowObject.optJSONArray(Node.COMPOSER_TABLE_ROW) ?: continue
             val colObjects = (0 until columnArray.length()).mapNotNull { columnArray.optJSONObject(it) }
 
-            //Widths of a row are resolved together so that the row never exceeds the page
-            val widths = composer.resolveRowWidths(colObjects.map { widthPercent(it) })
+            //Widths of a row are resolved together so that the row never exceeds the page,
+            //counting the width taken by cells spanning down into it
+            val reserved = spans.sumOf { it[0] }
+            val widths = composer.resolveRowWidths(colObjects.map { widthPercent(it) }, reserved)
+            spans.forEach { it[1]-- }
+            spans.removeAll { it[1] <= 0 }
 
             //Cells with a 0% width are ignored, so they are never built (no image is downloaded)
             val columnList = colObjects.indices
                 .filter { widths[it] > 0 }
-                .map { cellConverter(colObjects[it], widths[it]) }
+                .map { index ->
+                    cellConverter(colObjects[index], widths[index]).also { cell ->
+                        cell.rowSpan = colObjects[index].optInt(Node.COMPOSER_TABLE_ROW_SPAN, 1)
+                        if (cell.rowSpan > 1) {
+                            spans.add(intArrayOf(widthPercent(colObjects[index]).coerceAtLeast(0), cell.rowSpan - 1))
+                        }
+                    }
+                }
 
             if (columnList.isNotEmpty()) {
                 rowList.add(columnList)

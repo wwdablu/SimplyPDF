@@ -202,6 +202,21 @@ The ImageCell encapsulates the ImageComposer. It takes in the bitmap, the ImageP
 width of the cell in pixels, or Cell.MATCH_PARENT for the usable page width. A bitmap wider than the
 cell is shrunk to fit between the cell's xMargin on both sides.
 
+*__Merged cells__*:
+A cell can cover several rows by setting its rowSpan. The rows below it leave out a cell at its
+position; their cells are placed next to it. The content of a merged cell is aligned to the top, and
+if it needs more room than the rows it covers, the last of those rows grows. Cells can already be
+merged across columns by giving a cell the width of the columns it covers.
+~~~
+simplyPdfDocument.table.draw(listOf(
+    listOf(TextCell("Fruit", props, third).apply { rowSpan = 2 },
+        TextCell("Apple", props, third), TextCell("10", props, third)),
+    listOf(TextCell("Banana", props, third), TextCell("5", props, third))
+), TableProperties())
+~~~
+Rows joined by merged cells are kept together on a page, and split across pages like a single row
+when they are taller than a page.
+
 *Note*: A cell with a width of 0 or less is ignored, and a row left without any cells is not drawn.
 A cell narrower than its xMargin on both sides has no room for its content, so it is drawn empty.
 
@@ -433,3 +448,6 @@ The "width" of a table cell is a percentage of the usable page width. It default
 * If the widths in a row add up to more than 100%, every cell in the row is shrunk in proportion so
   the row fits the page. For example 60% and 80% become about 43% and 57%.
 * Each header entry is drawn on its own line, so a header entry above 100% is capped at 100%.
+* A cell with "rowspan" covers that many rows, like rowSpan in code. The rows below leave it out,
+  and its width counts towards their total, so a row's widths plus the merged cells above it add up
+  to 100%.

@@ -104,7 +104,7 @@ class ImageComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyP
         //In a cell the table decides where the content goes, including across pages
         if (!isCellContent && !canFitContentInPage(bitmap.height + DEFAULT_SPACING) &&
             simplyPdfDocument.pageContentHeight != simplyPdfDocument.topMargin) {
-            simplyPdfDocument.newPage()
+            simplyPdfDocument.continueOnNewPage()
             simplyPdfDocument.insertEmptyLines(1)
         }
 

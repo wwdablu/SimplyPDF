@@ -17,7 +17,7 @@ class SimplyPdf private constructor(private val context: Context, outputPdf: Fil
 
     private val document: SimplyPdfDocument = SimplyPdfDocument(context, outputPdf)
 
-    private var pageBgColor: Int = 0
+    private var firstPageBgColor: Int? = null
 
     fun colorMode(colorMode: ColorMode): SimplyPdf {
         document.documentInfo.colorMode = colorMode
@@ -39,8 +39,23 @@ class SimplyPdf private constructor(private val context: Context, outputPdf: Fil
         return this
     }
 
+    /**
+     * Background color of the first page only. Without it, the first page has the
+     * [pageBackgroundColor].
+     */
     fun firstPageBackgroundColor(@ColorInt bgColor: Int) : SimplyPdf {
-        pageBgColor = bgColor
+        firstPageBgColor = bgColor
+        return this
+    }
+
+    /**
+     * Background color of every page: the first page unless [firstPageBackgroundColor] is set,
+     * and pages created with [SimplyPdfDocument.newPage] without a color. Pages that SimplyPDF
+     * creates by itself, because content did not fit, keep the color of the page the content
+     * continues from. Defaults to white.
+     */
+    fun pageBackgroundColor(@ColorInt bgColor: Int) : SimplyPdf {
+        document.documentInfo.pageBackgroundColor = bgColor
         return this
     }
 
@@ -59,7 +74,7 @@ class SimplyPdf private constructor(private val context: Context, outputPdf: Fil
     }
 
     fun build(): SimplyPdfDocument {
-        document.build(context, pageBgColor)
+        document.build(context, firstPageBgColor)
         return document
     }
 

@@ -54,7 +54,7 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
             //Move to a new page if the row fits there but not in the space left on this page
             if (!canFitContentInPage(largestHeight) && !simplyPdfDocument.isAtPageStart &&
                 largestHeight <= simplyPdfDocument.newPageSpace) {
-                simplyPdfDocument.newPage()
+                simplyPdfDocument.continueOnNewPage()
                 simplyPdfDocument.insertEmptyLines(1)
             }
 
@@ -93,7 +93,7 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                     part = breakAt - offset
                 } else if (!document.isAtPageStart) {
                     //No whole line fits in the space left: continue on a new page
-                    document.newPage()
+                    document.continueOnNewPage()
                     document.insertEmptyLines(1)
                     continue
                 }
@@ -113,7 +113,7 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                 val page = document.currentPageNumber
                 document.addContentHeight(part)
                 if (document.currentPageNumber == page) {
-                    document.newPage()
+                    document.continueOnNewPage()
                 }
                 document.insertEmptyLines(1)
             } else {

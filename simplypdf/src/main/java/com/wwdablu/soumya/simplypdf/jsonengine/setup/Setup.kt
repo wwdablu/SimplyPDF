@@ -10,6 +10,11 @@ data class Setup(
     @SerializedName("margin")
     val margin: Margin?,
 
+    /** Background color of the first page. */
     @SerializedName("backgroundcolor")
-    val backgroundColor: String?
+    val backgroundColor: String?,
+
+    /** Background color of every page, unless a page has its own. */
+    @SerializedName("pagebackgroundcolor")
+    val pageBackgroundColor: String? = null
 )

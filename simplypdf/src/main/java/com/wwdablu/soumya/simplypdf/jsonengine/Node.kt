@@ -10,6 +10,8 @@ internal interface Node {
 
         const val TYPE_PAGE_SETUP = "setup"
         const val PAGE_SETUP_METADATA = "metadata"
+        const val PAGE_SETUP_PAGE_BACKGROUND_COLOR = "pagebackgroundcolor"
+        const val NEW_PAGE_BACKGROUND_COLOR = "backgroundcolor"
 
         const val TYPE_TEXT = "text"
         const val TYPE_IMAGE = "image"

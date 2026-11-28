@@ -7,6 +7,8 @@ import com.wwdablu.soumya.simplypdf.SimplyPdf
 import com.wwdablu.soumya.simplypdf.SimplyPdfDocument
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
 import com.wwdablu.soumya.simplypdf.document.Margin
+import com.wwdablu.soumya.simplypdf.jsonengine.Node
+import com.wwdablu.soumya.simplypdf.jsonengine.parseJsonColor
 
 internal class SetupHandler(private val simplyPdf: SimplyPdf,
                             private val setupJson: String) {
@@ -24,7 +26,11 @@ internal class SetupHandler(private val simplyPdf: SimplyPdf,
 
         simplyPdf.paperSize(PrintAttributes.MediaSize.ISO_A4)
         simplyPdf.colorMode(DocumentInfo.ColorMode.COLOR)
-        simplyPdf.firstPageBackgroundColor(Color.parseColor(setupInfo.backgroundColor ?: "#FFFFFF"))
+        parseJsonColor(setupInfo.pageBackgroundColor, Node.PAGE_SETUP_PAGE_BACKGROUND_COLOR)
+            ?.let { simplyPdf.pageBackgroundColor(it) }
+
+        //The first page has its own color when one is given, otherwise the page background color
+        setupInfo.backgroundColor?.let { simplyPdf.firstPageBackgroundColor(Color.parseColor(it)) }
 
         return simplyPdf.build()
     }

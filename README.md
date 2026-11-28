@@ -54,6 +54,24 @@ Following are the methods provided by the SimplyPdfDocument for use.
 
 *Note:* The document will be created once finish() method is called. Till then everything is occurring in-memory.
 
+## Page background color
+The background color of the pages can be set in the builder.
+~~~
+simplyPdfDocument = SimplyPdf.with(context, file)
+    .pageBackgroundColor(Color.parseColor("#C8E6C9"))   // every page
+    .firstPageBackgroundColor(Color.WHITE)             // optional: the first page only
+    .build()
+~~~
+
+* pageBackgroundColor is used for the first page, unless firstPageBackgroundColor is set, and for
+  pages created with newPage() without a color. Defaults to white.
+* newPage(color) gives a single page its own color.
+* When content does not fit and SimplyPDF starts a new page by itself, the new page keeps the color
+  of the page the content continues from. Content that spills over from a green page continues on
+  a green page.
+* The color can be changed part way through with documentInfo.pageBackgroundColor; it applies to
+  the pages created after that.
+
 ## Document metadata
 Document properties such as the title and author can be written into the PDF. PDF viewers show them
 in their document properties or info panel.
@@ -403,7 +421,9 @@ CoroutineScope(Dispatchers.IO).launch(exceptionHandler) {
 This will generate the PDF with the provided JSON.
 
 Both "page" and "contents" are optional. Without a "setup" entry in "page", the default page setup is
-used. The "setup" entry can also have a "metadata" object with the same properties as
+used. In the "setup" entry, "backgroundcolor" is the color of the first page and "pagebackgroundcolor"
+the color of every page. A "newpage" entry can have its own "backgroundcolor". Colors that are not
+valid are ignored. The "setup" entry can also have a "metadata" object with the same properties as
 DocumentMetadata, for example `"metadata" : { "title" : "Annual Report", "keywords" : [ "report" ] }`. A "properties" object can be left out of any entry to use the default properties. The same
 example is available in [structure.json](structure.json).
 

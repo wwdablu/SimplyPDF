@@ -141,7 +141,18 @@ class SimplyPdfDocument internal constructor(
         }
     }
 
-    internal fun build(context: Context, pageBgColor: Int = Color.WHITE) {
+    /**
+     * Background color of the current page.
+     */
+    @ColorInt
+    var currentPageBackgroundColor: Int = Color.WHITE
+        private set
+
+    /**
+     * @param firstPageBgColor Background color of the first page, or null to use the page
+     * background color from [documentInfo]
+     */
+    internal fun build(context: Context, firstPageBgColor: Int? = null) {
         printAttributes = PrintAttributes.Builder()
             .setColorMode(documentInfo.resolveColorMode())
             .setMediaSize(documentInfo.paperSize)
@@ -150,7 +161,8 @@ class SimplyPdfDocument internal constructor(
         pdfDocument = PrintedPdfDocument(context, printAttributes)
         currentPage = pdfDocument.startPage(currentPageNumber)
         pageContentHeight += topMargin
-        setPageBackgroundColor(pageBgColor)
+        currentPageBackgroundColor = firstPageBgColor ?: documentInfo.pageBackgroundColor
+        setPageBackgroundColor(currentPageBackgroundColor)
         applyPageModifiers()
     }
 
@@ -166,17 +178,26 @@ class SimplyPdfDocument internal constructor(
     /**
      * Creates a new page in the PDF document and resets the internal markers on the document.
      *
-     * @param color Specify the color you want to set. Default is white.
-     * @return The new page on which content will be drawn
+     * @param color Background color of the new page. Defaults to the page background color set
+     * in [documentInfo], which is white unless changed.
      */
-    fun newPage(@ColorInt color: Int = Color.WHITE) {
+    fun newPage(@ColorInt color: Int = documentInfo.pageBackgroundColor) {
         ensureNotFinished()
         pdfDocument.finishPage(currentPage)
         currentPageNumber++
         currentPage = pdfDocument.startPage(currentPageNumber)
         pageContentHeight = topMargin
+        currentPageBackgroundColor = color
         setPageBackgroundColor(color)
         applyPageModifiers()
+    }
+
+    /**
+     * Starts a new page because content did not fit on the current one. The new page keeps the
+     * background color of the current page, so content continues on a page of the same color.
+     */
+    internal fun continueOnNewPage() {
+        newPage(currentPageBackgroundColor)
     }
 
     /**
@@ -188,9 +209,9 @@ class SimplyPdfDocument internal constructor(
     fun addContentHeight(pageContentHeight: Int) {
         this.pageContentHeight += pageContentHeight
 
-        //If the page content height crosses the height limit, create new page
+        //If the page content height crosses the height limit, continue on a new page
         if(this.pageContentHeight >= usablePageHeight) {
-            newPage()
+            continueOnNewPage()
         }
     }
 

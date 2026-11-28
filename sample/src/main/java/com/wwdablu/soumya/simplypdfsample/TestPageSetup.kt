@@ -37,7 +37,8 @@ class TestPageSetup(context: Context) : CommonActions(context) {
             .paperSize(PrintAttributes.MediaSize.ISO_A4)
             .margin(Margin(startMargin.toUInt(), topMargin.toUInt(), endMargin.toUInt(), bottomMargin.toUInt()))
             .paperOrientation(DocumentInfo.Orientation.PORTRAIT)
-            .firstPageBackgroundColor(Color.parseColor("#C8C8C8"))
+            //Every page is light green, including pages created when content does not fit
+            .pageBackgroundColor(Color.parseColor("#C8E6C9"))
             .metadata(DocumentMetadata().apply {
                 title = "SimplyPDF page setup sample"
                 author = "Soumya Kanti Kar"
@@ -89,7 +90,7 @@ class TestPageSetup(context: Context) : CommonActions(context) {
 
         drawPageMargins()
 
-        simplyPdfDocument.newPage(Color.parseColor("#C8C8C8"))
+        simplyPdfDocument.newPage()
         testBitmapsWithMargins()
     }
 
@@ -120,7 +121,7 @@ class TestPageSetup(context: Context) : CommonActions(context) {
         bitmap.recycle()
         drawPageMargins()
 
-        simplyPdfDocument.newPage(Color.parseColor("#C8C8C8"))
+        simplyPdfDocument.newPage()
         testTableWithMargins()
     }
 
@@ -173,6 +174,14 @@ class TestPageSetup(context: Context) : CommonActions(context) {
         })
 
         drawPageMargins()
+
+        //More text than fits on this page: SimplyPDF starts the next page by itself, and that page
+        //keeps the page background color
+        simplyPdfDocument.text.write((1..120).joinToString(" ") { "Sentence $it continues onto a page created automatically." },
+            TextProperties().apply {
+                textSize = 16
+                textColor = "#000000"
+            })
     }
 
     private fun drawPageMargins() {

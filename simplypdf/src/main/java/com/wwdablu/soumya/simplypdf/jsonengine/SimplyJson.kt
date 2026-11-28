@@ -75,6 +75,7 @@ internal class SimplyJson(private val context: Context, private val payload: Str
         }
 
         applyMetadata()
+        applyPageBackgroundColor()
 
         withContext(Dispatchers.IO) {
             parsePagePayload()
@@ -113,6 +114,17 @@ internal class SimplyJson(private val context: Context, private val payload: Str
 
         val current = simplyPdfDocument.documentInfo.metadata
         simplyPdfDocument.documentInfo.metadata = current?.overriddenBy(fromJson) ?: fromJson
+    }
+
+    /**
+     * Applies the "pagebackgroundcolor" of the page setup to the document. For a document that is
+     * already built this colors the pages created from here on; its first page keeps its color.
+     */
+    private fun applyPageBackgroundColor() {
+        val setup = pageSetup() ?: return
+        val color = parseJsonColor(setup.optString(Node.PAGE_SETUP_PAGE_BACKGROUND_COLOR),
+            Node.PAGE_SETUP_PAGE_BACKGROUND_COLOR) ?: return
+        simplyPdfDocument.documentInfo.pageBackgroundColor = color
     }
 
     private fun parsePagePayload() {

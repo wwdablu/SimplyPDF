@@ -122,7 +122,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
         //Move to a new page if the text fits there but not in the space left on this page
         if (!canFitContentInPage(spacing + layout.height) && !document.isAtPageStart &&
             DEFAULT_SPACING + layout.height <= document.newPageSpace) {
-            document.newPage()
+            document.continueOnNewPage()
             document.insertEmptyLines(1)
             spacing = getTopSpacing(DEFAULT_SPACING)
         }
@@ -154,7 +154,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
             if (last < first) {
                 if (!document.isAtPageStart) {
                     //Not even one line fits in the space left: continue on a new page
-                    document.newPage()
+                    document.continueOnNewPage()
                     document.insertEmptyLines(1)
                     spacing = getTopSpacing(DEFAULT_SPACING)
                     continue
@@ -175,7 +175,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
                 val page = document.currentPageNumber
                 document.addContentHeight(used)
                 if (document.currentPageNumber == page) {
-                    document.newPage()
+                    document.continueOnNewPage()
                 }
                 document.insertEmptyLines(1)
             } else {

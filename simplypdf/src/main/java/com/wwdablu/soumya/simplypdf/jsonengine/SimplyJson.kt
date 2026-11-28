@@ -7,6 +7,7 @@ import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.base.PageConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.composerconverters.*
+import com.wwdablu.soumya.simplypdf.jsonengine.pagemodifiers.FooterConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.pagemodifiers.HeaderConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.setup.SetupHandler
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,9 @@ internal class SimplyJson(private val context: Context, private val payload: Str
 
     private val pageConverters: HashMap<String, PageConverter> by lazy { HashMap<String, PageConverter>().also { map ->
             HeaderConverter(simplyPdfDocument).apply {
+                map[getTypeHandler()] = this
+            }
+            FooterConverter(simplyPdfDocument).apply {
                 map[getTypeHandler()] = this
             }
         }
@@ -39,6 +43,9 @@ internal class SimplyJson(private val context: Context, private val payload: Str
                 map[getTypeHandler()] = this
             }
             SpaceConverter(simplyPdfDocument).apply {
+                map[getTypeHandler()] = this
+            }
+            ShapeConverter(simplyPdfDocument).apply {
                 map[getTypeHandler()] = this
             }
         }

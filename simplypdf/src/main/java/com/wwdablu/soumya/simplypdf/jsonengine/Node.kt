@@ -17,6 +17,7 @@ internal interface Node {
         const val TYPE_IMAGE = "image"
 
         const val COMPOSER_TEXT_CONTENT = "content"
+        const val COMPOSER_TEXT_HTML = "html"
 
         const val COMPOSER_IMAGE_SOURCE = "source"
 

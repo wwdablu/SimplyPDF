@@ -12,6 +12,7 @@ import com.wwdablu.soumya.simplypdf.document.PageModifier
 import com.wwdablu.soumya.simplypdf.jsonengine.SimplyJson
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
 import com.wwdablu.soumya.simplypdf.jsonengine.base.PageConverter
+import com.wwdablu.soumya.simplypdf.document.PageFooter
 import com.wwdablu.soumya.simplypdf.document.PdfOutput
 import java.io.File
 import java.io.OutputStream
@@ -21,6 +22,8 @@ class SimplyPdf private constructor(private val context: Context, output: PdfOut
     private val document: SimplyPdfDocument = SimplyPdfDocument(context, output)
 
     private var firstPageBgColor: Int? = null
+
+    private var pageFooter: PageFooter? = null
 
     fun colorMode(colorMode: ColorMode): SimplyPdf {
         document.documentInfo.colorMode = colorMode
@@ -76,8 +79,17 @@ class SimplyPdf private constructor(private val context: Context, output: PdfOut
         return this
     }
 
+    /**
+     * Footer drawn at the bottom of every page, such as page numbers. Content stops above it.
+     */
+    fun pageFooter(footer: PageFooter) : SimplyPdf {
+        pageFooter = footer
+        return this
+    }
+
     fun build(): SimplyPdfDocument {
         document.build(context, firstPageBgColor)
+        pageFooter?.let { document.pageFooter = it }
         return document
     }
 

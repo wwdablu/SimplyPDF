@@ -11,6 +11,7 @@ import com.wwdablu.soumya.simplypdf.composers.properties.cell.ImageCell
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.TextCell
 import com.wwdablu.soumya.simplypdf.jsonengine.Node
 import com.wwdablu.soumya.simplypdf.jsonengine.base.ComposerConverter
+import com.wwdablu.soumya.simplypdf.jsonengine.jsonText
 import org.json.JSONObject
 import java.util.*
 
@@ -87,7 +88,7 @@ internal class TableConverter(simplyPdfDocument: SimplyPdfDocument) : ComposerCo
                     Node.TYPE_PROPERTIES
                 )
                 TextCell(
-                    jsonObject.getString(Node.COMPOSER_TEXT_CONTENT), colTextProperties,
+                    jsonText(jsonObject), colTextProperties,
                         cellWidth
                 )
             }

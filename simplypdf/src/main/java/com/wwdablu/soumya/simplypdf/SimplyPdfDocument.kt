@@ -10,9 +10,11 @@ import android.print.pdf.PrintedPdfDocument
 import android.util.Log
 import androidx.annotation.ColorInt
 import com.wwdablu.soumya.simplypdf.composers.ImageComposer
+import com.wwdablu.soumya.simplypdf.composers.ShapeComposer
 import com.wwdablu.soumya.simplypdf.composers.TableComposer
 import com.wwdablu.soumya.simplypdf.composers.TextComposer
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
+import com.wwdablu.soumya.simplypdf.document.PageFooter
 import com.wwdablu.soumya.simplypdf.document.PageModifier
 import com.wwdablu.soumya.simplypdf.document.PdfOutput
 import com.wwdablu.soumya.simplypdf.document.PdfMetadataWriter
@@ -40,6 +42,7 @@ class SimplyPdfDocument internal constructor(
     val text: TextComposer by lazy { TextComposer(this) }
     val image: ImageComposer by lazy { ImageComposer(this) }
     val table: TableComposer by lazy { TableComposer(this) }
+    val shape: ShapeComposer by lazy { ShapeComposer(this) }
 
     internal val pageModifiers: LinkedList<PageModifier> = LinkedList()
 
@@ -66,6 +69,18 @@ class SimplyPdfDocument internal constructor(
      */
     var pageContentHeight = 0
         private set
+
+    /**
+     * Footer drawn at the bottom of every page, from the page it is set on. Content on the page
+     * stops above it. Set to null to stop drawing it.
+     */
+    var pageFooter: PageFooter? = null
+        set(value) {
+            field = value
+            footerHeight = value?.height(this) ?: 0
+        }
+
+    private var footerHeight = 0
 
     /** Content height of the current page once its page modifiers, such as a header, are drawn. */
     private var pageStartContentHeight = 0
@@ -123,6 +138,7 @@ class SimplyPdfDocument internal constructor(
             val result = runCatching {
                 ensureNotFinished()
                 try {
+                    renderFooter()
                     pdfDocument.finishPage(currentPage)
                     writeOutput()
                 } finally {
@@ -217,6 +233,7 @@ class SimplyPdfDocument internal constructor(
      */
     fun newPage(@ColorInt color: Int = documentInfo.pageBackgroundColor) {
         ensureNotFinished()
+        renderFooter()
         pdfDocument.finishPage(currentPage)
         currentPageNumber++
         currentPage = pdfDocument.startPage(currentPageNumber)
@@ -255,7 +272,20 @@ class SimplyPdfDocument internal constructor(
      * @return Usable height of the page
      */
     val usablePageHeight: Int
-        get() = currentPage.info.pageHeight - (topMargin + bottomMargin)
+        get() {
+            val height = currentPage.info.pageHeight - (topMargin + bottomMargin)
+            if (pageFooter == null) return height
+            //Stop above the footer, which sits on the bottom margin
+            return minOf(height, footerTop - FOOTER_SPACING)
+        }
+
+    /** Top of the footer: it sits on the bottom margin of the page. */
+    private val footerTop: Int
+        get() = currentPage.info.pageHeight - bottomMargin - footerHeight
+
+    private fun renderFooter() {
+        pageFooter?.render(this, currentPageNumber + 1, footerTop)
+    }
 
     /**
      * Returns the width of the page on which content can be displayed. It taken into account the
@@ -278,6 +308,9 @@ class SimplyPdfDocument internal constructor(
 
     private companion object {
         const val TAG = "SimplyPdf"
+
+        /** Space kept between the content of a page and its footer. */
+        const val FOOTER_SPACING = 5
 
         /** Producer written into the metadata when the app does not set one. */
         const val PRODUCER = "SimplyPDF " + BuildConfig.LIBRARY_VERSION

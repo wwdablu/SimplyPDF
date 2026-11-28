@@ -17,6 +17,7 @@ import com.wwdablu.soumya.simplypdf.composers.properties.cell.TextCell
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
 import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.document.Margin
+import com.wwdablu.soumya.simplypdf.document.PageFooter
 import com.wwdablu.soumya.simplypdf.document.PageHeader
 import com.wwdablu.soumya.simplypdf.document.PageModifier
 import kotlinx.coroutines.CoroutineScope
@@ -44,6 +45,14 @@ abstract class CommonActions(protected val context: Context) {
                 subject = "Composer test document",
                 keywords = listOf("SimplyPDF", "sample", "composers"),
                 creator = "SimplyPDF sample app"))
+            //A footer on every page, with the page number
+            .pageFooter(PageFooter { page ->
+                listOf(TextCell("SimplyPDF sample  ·  Page $page", TextProperties().apply {
+                    textSize = 10
+                    textColor = "#555555"
+                    alignment = Layout.Alignment.ALIGN_CENTER
+                }, Cell.MATCH_PARENT))
+            })
             .pageModifier(PageHeader(LinkedList<Cell>().apply {
                 add(TextCell("PDF Generated Using SimplyPDF", TextProperties().apply {
                     textSize = 24

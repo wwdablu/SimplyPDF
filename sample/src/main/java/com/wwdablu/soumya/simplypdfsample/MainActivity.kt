@@ -50,6 +50,10 @@ class MainActivity : AppCompatActivity() {
             TestPageSetup(this)
         }
 
+        binding.btnTestShapes.setOnClickListener {
+            TestShapeComposer(this)
+        }
+
         binding.btnTestUriOutput.setOnClickListener {
             TestUriOutput(this)
         }

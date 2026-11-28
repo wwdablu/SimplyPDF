@@ -5,6 +5,13 @@ object JSONStruct {
     const val payload = """
         {
             "page" : [
+                {
+                    "type" : "footer",
+                    "contents" : [
+                        { "type" : "text", "content" : "SimplyPDF JSON sample", "width" : 50, "properties" : { "size" : 10, "color" : "#555555" } },
+                        { "type" : "text", "content" : "Page {page}", "width" : 50, "properties" : { "size" : 10, "color" : "#555555", "alignment" : "ALIGN_OPPOSITE" } }
+                    ]
+                },
             {
                 "type" : "world"
             },
@@ -353,6 +360,29 @@ object JSONStruct {
                         "width" : 1,
                         "color" : "#000000"
                     }
+                },
+                {
+                    "type" : "space",
+                    "height" : 25
+                },
+                {
+                    "type" : "text",
+                    "html" : "Styled text from <b>html</b>: <i>italic</i>, <font color='#C62828'>red</font> and <u>underlined</u>.",
+                    "properties" : { "size" : 14 }
+                },
+                {
+                    "type" : "shape",
+                    "shape" : "rectangle",
+                    "width" : 200,
+                    "height" : 50,
+                    "radius" : 10,
+                    "properties" : { "linecolor" : "#1565C0", "linewidth" : 2, "fillcolor" : "#BBDEFB", "alignment" : "center" }
+                },
+                {
+                    "type" : "shape",
+                    "shape" : "polygon",
+                    "points" : [ [0, 60], [35, 0], [70, 60] ],
+                    "properties" : { "linecolor" : null, "fillcolor" : "#E53935", "alignment" : "center" }
                 }
             ]
         }

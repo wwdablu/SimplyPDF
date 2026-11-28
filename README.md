@@ -80,6 +80,20 @@ simplyPdfDocument = SimplyPdf.with(context, file)
 * The color can be changed part way through with documentInfo.pageBackgroundColor; it applies to
   the pages created after that.
 
+## Page footer and page numbers
+A footer is drawn at the bottom of every page, on the bottom margin, and content stops above it. It is
+one row of cells, side by side, and is asked for page by page so it can show the page number.
+~~~
+SimplyPdf.with(context, file)
+    .pageFooter(PageFooter { page ->
+        listOf(TextCell("Page $page", textProperties, Cell.MATCH_PARENT))
+    })
+    .build()
+~~~
+A footer that is the same on every page can be given as a list of cells: PageFooter(cells). It can also
+be set or removed part way through with simplyPdfDocument.pageFooter. The total number of pages is not
+known while pages are drawn, so "page X of Y" is not possible.
+
 ## Document metadata
 Document properties such as the title and author can be written into the PDF. PDF viewers show them
 in their document properties or info panel.
@@ -152,6 +166,32 @@ simplyPdfDocument.text.write("Hello World", TextProperties().apply {
 })
 ~~~
 
+
+*__Styled text__*:
+write() and TextCell take any CharSequence, so Android styled text can mix bold, italic, colors, sizes
+and underlines in one paragraph, for example a SpannableStringBuilder with StyleSpan or
+ForegroundColorSpan, or HtmlCompat.fromHtml("Total: <b>42</b>", HtmlCompat.FROM_HTML_MODE_COMPACT).
+In JSON, a text entry or text cell can have "html" instead of "content".
+
+## ShapeComposer
+ShapeComposer draws lines, rectangles (optionally with rounded corners), circles, ovals and polygons.
+| Method/Properties                                               | Usage         |
+| --------------------------------------------------------------- |-------------|
+| draw(Shape, ShapeProperties, xMargin, yMargin)                  | Draws the shape at the current position, aligned across the page, and moves below it |
+| drawAtPosition(Shape, ShapeProperties, x, y)                    | Draws the shape at a position on the page without moving the current position |
+
+ShapeProperties has lineColor (null for no outline), lineWidth, fillColor (null for no fill) and
+alignment. Shapes are Shape.Line, Shape.Rectangle, Shape.Circle, Shape.Oval and Shape.Polygon.
+~~~
+simplyPdfDocument.shape.draw(Shape.Rectangle(200f, 60f, cornerRadius = 12f), ShapeProperties().apply {
+    fillColor = "#BBDEFB"
+    alignment = Composer.Alignment.CENTER
+})
+~~~
+In JSON: { "type" : "shape", "shape" : "rectangle", "width" : 200, "height" : 60, "radius" : 12,
+"properties" : { "linecolor" : "#1565C0", "linewidth" : 2, "fillcolor" : "#BBDEFB", "alignment" : "center" } }.
+"shape" can also be "line" ("length"), "circle" ("diameter" or "radius"), "oval" ("width", "height")
+or "polygon" ("points" : [ [x, y], ... ]).
 
 ## ImageComposer
 ImageComposer is used to perform bitmap rendering or draw operations on the document.
@@ -456,7 +496,8 @@ Both "page" and "contents" are optional. Without a "setup" entry in "page", the 
 used. The "setup" entry can set the paper with "papersize": a name such as "A4", "A5", "LETTER" or
 "LEGAL" (any PrintAttributes.MediaSize constant, such as "ISO_B5"), or { "width" : 100, "height" : 150 }
 in millimetres. "orientation" is "portrait" or "landscape", and "colormode" is "color" or "mono".
-They default to A4, portrait and color. In the "setup" entry, "backgroundcolor" is the color of the first page and "pagebackgroundcolor"
+They default to A4, portrait and color. A "footer" entry in "page" has "contents" like a table row; "{page}" in a cell's text is replaced with
+the page number. In the "setup" entry, "backgroundcolor" is the color of the first page and "pagebackgroundcolor"
 the color of every page. A "newpage" entry can have its own "backgroundcolor". Colors that are not
 valid are ignored. The "setup" entry can also have a "metadata" object with the same properties as
 DocumentMetadata, for example `"metadata" : { "title" : "Annual Report", "keywords" : [ "report" ] }`. A "properties" object can be left out of any entry to use the default properties. The same

@@ -5,6 +5,7 @@
     <string name="test_table_composer">Test Table Composer</string>
     <string name="test_with_json_payload">Test with JSON Payload</string>
     <string name="test_page_setup">Test Page Setup</string>
+    <string name="test_shapes">Test Shapes</string>
     <string name="test_uri_output">Save to Downloads (Uri output)</string>
     <string name="metadata_heading">PDF metadata</string>
     <string name="metadata_description">Fields left empty are not written. The producer defaults to SimplyPDF and its version.</string>

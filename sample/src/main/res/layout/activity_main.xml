@@ -64,6 +64,15 @@
         android:text="@string/test_uri_output"
         />
 
+    <androidx.appcompat.widget.AppCompatButton
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/btn_test_shapes"
+        android:paddingTop="16dp"
+        android:textAllCaps="false"
+        android:text="@string/test_shapes"
+        />
+
 
     <androidx.appcompat.widget.AppCompatTextView
         android:layout_width="match_parent"

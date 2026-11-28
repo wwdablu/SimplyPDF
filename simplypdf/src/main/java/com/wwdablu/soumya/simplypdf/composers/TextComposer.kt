@@ -29,7 +29,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      * @param xMargin Margin to be provided on the X-axis on both the sides
      * @param yMargin Margin to be provided on the Y-axis on both the sides
      */
-    fun write(text: String,
+    fun write(text: CharSequence,
               properties: TextProperties,
               pageWidth: Int = simplyPdfDocument.usablePageWidth,
               xMargin: Int = 0,
@@ -49,7 +49,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      * @param cell Cell object within which the text is rendered. Can be null.
      * @param performDraw Whether actual draw will be called
      */
-    internal fun write(text: String,
+    internal fun write(text: CharSequence,
               properties: TextProperties,
               pageWidth: Int,
               xMargin: Int,
@@ -220,7 +220,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      * Top and bottom of every line of the text when it is drawn in a cell, measured from the top
      * of the cell. Used to split a table row between lines instead of through them.
      */
-    internal fun cellLineBounds(text: String, properties: TextProperties, pageWidth: Int,
+    internal fun cellLineBounds(text: CharSequence, properties: TextProperties, pageWidth: Int,
                                 xMargin: Int, yMargin: Int) : List<Pair<Int, Int>> {
 
         val textPaint = createTextPaint(properties)
@@ -243,7 +243,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      * @param xShift offset from the start of the page on the X-axis
      * @param yShift offset from the top of the page on the Y-axis
      */
-    fun writeAtPosition(text: String,
+    fun writeAtPosition(text: CharSequence,
                         properties: TextProperties,
                         pageWidth: Int = simplyPdfDocument.usablePageWidth,
                         xShift: Int = 0,
@@ -274,7 +274,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
      * @param pageWidth Width to consider when rendering the text
      * @param xMargin Margin to be provided on the X-axis on both the sides
      */
-    internal fun measureContentWidth(text: String,
+    internal fun measureContentWidth(text: CharSequence,
                                      properties: TextProperties,
                                      pageWidth: Int,
                                      xMargin: Int) : Int {
@@ -313,7 +313,7 @@ class TextComposer(simplyPdfDocument: SimplyPdfDocument) : UnitComposer(simplyPd
             0
         }
 
-    private fun buildTextLayout(text: String,
+    private fun buildTextLayout(text: CharSequence,
                                 properties: TextProperties,
                                 textPaint: TextPaint,
                                 width: Int) : StaticLayout =

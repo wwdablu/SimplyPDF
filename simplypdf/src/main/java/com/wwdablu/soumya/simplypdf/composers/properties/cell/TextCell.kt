@@ -2,7 +2,7 @@ package com.wwdablu.soumya.simplypdf.composers.properties.cell
 
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 
-class TextCell(private val text: String,
+class TextCell(private val text: CharSequence,
                private val properties: TextProperties,
                width: Int) : Cell(width) {
 

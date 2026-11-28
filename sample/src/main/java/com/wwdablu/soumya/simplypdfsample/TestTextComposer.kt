@@ -1,6 +1,14 @@
 package com.wwdablu.soumya.simplypdfsample
 
 import android.content.Context
+import android.graphics.Color
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.text.style.UnderlineSpan
+import androidx.core.text.HtmlCompat
 import android.graphics.Typeface
 import android.text.Layout
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
@@ -88,5 +96,32 @@ class TestTextComposer(context: Context) : CommonActions(context) {
         )
 
         simplyPdfDocument.text.write("Complete", properties.apply { textSize = 12 })
+
+        //A paragraph taller than a page is split between lines across pages. The sentences are
+        //numbered so that it is easy to check that no line is lost or repeated at a page break.
+        simplyPdfDocument.insertEmptySpace(25)
+        simplyPdfDocument.text.write((1..260).joinToString(" ") { "Sentence $it of the long paragraph." },
+            TextProperties().apply {
+                textSize = 14
+                textColor = "#000000"
+                bulletSymbol = "•"
+            })
+        simplyPdfDocument.text.write("Text after the long paragraph", TextProperties().apply { textSize = 14 })
+
+        //Mixed styles in one paragraph, from Android styled text
+        simplyPdfDocument.insertEmptySpace(25)
+        val styled = SpannableStringBuilder("Styled text: bold, italic, red, large and underlined in one paragraph.").apply {
+            setSpan(StyleSpan(Typeface.BOLD), 13, 17, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(StyleSpan(Typeface.ITALIC), 19, 25, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(Color.RED), 27, 30, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(AbsoluteSizeSpan(24), 32, 37, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(UnderlineSpan(), 42, 52, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        simplyPdfDocument.text.write(styled, TextProperties().apply { textSize = 14 })
+
+        //The same from HTML
+        simplyPdfDocument.text.write(HtmlCompat.fromHtml(
+            "From HTML: <b>bold</b>, <i>italic</i>, <font color='#1565C0'>blue</font> and <u>underlined</u>.",
+            HtmlCompat.FROM_HTML_MODE_COMPACT), TextProperties().apply { textSize = 14 })
     }
 }

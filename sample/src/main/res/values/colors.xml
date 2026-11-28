@@ -3,4 +3,6 @@
     <color name="colorPrimary">#008577</color>
     <color name="colorPrimaryDark">#00574B</color>
     <color name="colorAccent">#D81B60</color>
+    <!-- Section headings: dark enough on white -->
+    <color name="sectionHeading">#00695C</color>
 </resources>

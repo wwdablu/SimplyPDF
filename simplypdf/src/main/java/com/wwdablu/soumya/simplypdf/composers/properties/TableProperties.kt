@@ -6,6 +6,10 @@ import com.wwdablu.soumya.simplypdf.composers.UnitComposer
 
 class TableProperties : UnitComposer.Properties() {
 
+    /**
+     * Thickness of the borders. 0 draws hairlines, the thinnest line the output can show. A wider
+     * border is centered on the edges of the cells, so the size of the cells does not change.
+     */
     @JvmField
     @SerializedName("width")
     var borderWidth = 0

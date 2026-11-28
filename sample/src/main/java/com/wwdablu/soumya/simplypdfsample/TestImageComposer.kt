@@ -6,16 +6,23 @@ import android.graphics.Color
 import android.text.Layout
 import com.wwdablu.soumya.simplypdf.composers.properties.ImageProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class TestImageComposer(context: Context) : CommonActions(context) {
 
     init {
         createSimplyPdfDocument()
-        testImageComposer()
-        finishDoc()
+
+        //drawFromUrl suspends while the image downloads, so the UI thread is never blocked
+        CoroutineScope(Dispatchers.Main).launch {
+            testImageComposer()
+            finishDoc()
+        }
     }
 
-    private fun testImageComposer() {
+    private suspend fun testImageComposer() {
 
         val properties = ImageProperties()
         val textProperties = TextProperties().apply {

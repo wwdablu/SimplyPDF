@@ -28,8 +28,29 @@ class TextProperties : UnitComposer.Properties() {
     @SerializedName("strikethrough")
     var strikethrough: Boolean = false
 
+    /** Used instead of [font] when set. */
     @kotlin.jvm.JvmField
+    @Transient
     var typeface: Typeface? = null
+
+    /**
+     * The name of a font registered with [com.wwdablu.soumya.simplypdf.SimplyPdf.font] or
+     * [com.wwdablu.soumya.simplypdf.SimplyPdfDocument.fonts], or of a system font family such as
+     * "serif" or "monospace". The default font is used when it is not set.
+     */
+    @kotlin.jvm.JvmField
+    @SerializedName("font")
+    var font: String? = null
+
+    /** Bold text. A font without a bold style is made bold artificially. */
+    @kotlin.jvm.JvmField
+    @SerializedName("bold")
+    var bold: Boolean = false
+
+    /** Italic text. A font without an italic style is slanted artificially. */
+    @kotlin.jvm.JvmField
+    @SerializedName("italic")
+    var italic: Boolean = false
 
     var alignment: Layout.Alignment? = Layout.Alignment.ALIGN_NORMAL
      set(value) {

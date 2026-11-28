@@ -11,7 +11,7 @@ class ImageCell(private val bitmap: Bitmap,
         return if(!isDocumentSet()) {
             0
         } else {
-            simplyPdfDocument.image.getScaledDimension(bitmap, getCellWidth()).second + (yMargin * 2)
+            getDrawnSize().second + (yMargin * 2)
         }
     }
 
@@ -19,12 +19,22 @@ class ImageCell(private val bitmap: Bitmap,
         else if (width == MATCH_PARENT) simplyPdfDocument.usablePageWidth
         else width
 
-    override fun getContentWidth(): Int = bitmap.width
+    /**
+     * Width of the bitmap as it is drawn in the cell, after being shrunk to fit if needed.
+     */
+    override fun getContentWidth(): Int = if(!isDocumentSet()) 0 else getDrawnSize().first
 
     override fun render(xTranslate: Int): Boolean {
         if(!isDocumentSet()) return false
-        simplyPdfDocument.image.drawBitmap(bitmap, properties, yMargin, xMargin,
+        simplyPdfDocument.image.drawBitmap(bitmap, properties, xMargin, yMargin,
             xTranslate, this)
         return true
     }
+
+    /**
+     * Size of the bitmap once scaled to fit the cell between its x margins. This is the same width
+     * ImageComposer scales the bitmap to when it draws it inside the cell.
+     */
+    private fun getDrawnSize(): Pair<Int, Int> =
+        simplyPdfDocument.image.getScaledDimension(bitmap, getCellWidth() - (xMargin * 2))
 }

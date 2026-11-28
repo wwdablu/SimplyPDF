@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
-import android.os.Environment
 import android.print.PrintAttributes
 import android.text.Layout
 import com.wwdablu.soumya.simplypdf.SimplyPdf
@@ -17,9 +16,9 @@ import com.wwdablu.soumya.simplypdf.composers.properties.TextProperties
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.Cell
 import com.wwdablu.soumya.simplypdf.composers.properties.cell.TextCell
 import com.wwdablu.soumya.simplypdf.document.DocumentInfo
+import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdf.document.Margin
 import com.wwdablu.soumya.simplypdf.document.PageHeader
-import java.io.File
 import java.util.*
 
 class TestPageSetup(context: Context) : CommonActions(context) {
@@ -30,20 +29,30 @@ class TestPageSetup(context: Context) : CommonActions(context) {
     private val bottomMargin: Int = 25
 
     init {
-        simplyPdfDocument = SimplyPdf.with(context,
-            File(Environment.getExternalStorageDirectory().absolutePath + "/test.pdf"))
+        simplyPdfDocument = SimplyPdf.with(context, outputFile)
             .colorMode(DocumentInfo.ColorMode.COLOR)
             .paperSize(PrintAttributes.MediaSize.ISO_A4)
             .margin(Margin(startMargin.toUInt(), topMargin.toUInt(), endMargin.toUInt(), bottomMargin.toUInt()))
             .paperOrientation(DocumentInfo.Orientation.PORTRAIT)
-            .firstPageBackgroundColor(Color.parseColor("#C8C8C8"))
+            //Every page is light green, including pages created when content does not fit
+            .pageBackgroundColor(Color.parseColor("#C8E6C9"))
+            //...except the first page, which has a color of its own
+            .firstPageBackgroundColor(Color.parseColor("#E3F2FD"))
+            .metadata(DocumentMetadata().apply {
+                title = "SimplyPDF page setup sample"
+                author = "Soumya Kanti Kar"
+                subject = "Margins, page background and page headers"
+                keywords = listOf("SimplyPDF", "page setup", "margins")
+                // The producer defaults to "SimplyPDF <version>" and can be overridden
+                producer = "SimplyPDF sample (custom producer)"
+            })
             .pageModifier(PageHeader(LinkedList<Cell>().apply {
                 add(TextCell("PDF Generated Using SimplyPDF", TextProperties().apply {
                     textSize = 24
                     alignment = Layout.Alignment.ALIGN_CENTER
                     textColor = "#000000"
                 }, Cell.MATCH_PARENT))
-                add(TextCell("Version 2.1.0", TextProperties().apply {
+                add(TextCell("Version 2.2.0", TextProperties().apply {
                     textSize = 18
                     alignment = Layout.Alignment.ALIGN_CENTER
                     textColor = "#000000"
@@ -80,7 +89,7 @@ class TestPageSetup(context: Context) : CommonActions(context) {
 
         drawPageMargins()
 
-        simplyPdfDocument.newPage(Color.parseColor("#C8C8C8"))
+        simplyPdfDocument.newPage()
         testBitmapsWithMargins()
     }
 
@@ -111,7 +120,7 @@ class TestPageSetup(context: Context) : CommonActions(context) {
         bitmap.recycle()
         drawPageMargins()
 
-        simplyPdfDocument.newPage(Color.parseColor("#C8C8C8"))
+        simplyPdfDocument.newPage()
         testTableWithMargins()
     }
 
@@ -138,16 +147,18 @@ class TestPageSetup(context: Context) : CommonActions(context) {
 
         tableRows.add(
             LinkedList<Cell>().apply {
-                add(TextCell("R2 C1", textProperties, simplyPdfDocument.usablePageWidth/2))
-                add(TextCell("R2 C2", textProperties, simplyPdfDocument.usablePageWidth/2))
+                val halves = simplyPdfDocument.table.resolveRowWidths(listOf(50, 50))
+                add(TextCell("R2 C1", textProperties, halves[0]))
+                add(TextCell("R2 C2", textProperties, halves[1]))
             }
         )
 
         tableRows.add(
             LinkedList<Cell>().apply {
-                add(TextCell("R3 C1", textProperties, simplyPdfDocument.usablePageWidth/3))
-                add(TextCell("R3 C2", textProperties, simplyPdfDocument.usablePageWidth/3))
-                add(TextCell("R3 C3", textProperties, simplyPdfDocument.usablePageWidth/3))
+                val thirds = simplyPdfDocument.table.resolveRowWidths(listOf(33, 34, 33))
+                add(TextCell("R3 C1", textProperties, thirds[0]))
+                add(TextCell("R3 C2", textProperties, thirds[1]))
+                add(TextCell("R3 C3", textProperties, thirds[2]))
             }
         )
 
@@ -164,6 +175,23 @@ class TestPageSetup(context: Context) : CommonActions(context) {
         })
 
         drawPageMargins()
+
+        //More text than fits on this page: SimplyPDF starts the next page by itself, and that page
+        //keeps the page background color
+        simplyPdfDocument.text.write((1..120).joinToString(" ") { "Sentence $it continues onto a page created automatically." },
+            TextProperties().apply {
+                textSize = 16
+                textColor = "#000000"
+            })
+
+        //A page can also be given its own color when it is started
+        simplyPdfDocument.newPage(Color.parseColor("#FFF9C4"))
+        simplyPdfDocument.text.write("newPage(color) gives this page a color of its own. The pages before it " +
+                "were created automatically and kept the green page background color.",
+            TextProperties().apply {
+                textSize = 20
+                textColor = "#000000"
+            })
     }
 
     private fun drawPageMargins() {

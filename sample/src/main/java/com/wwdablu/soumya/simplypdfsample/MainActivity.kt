@@ -12,8 +12,10 @@ import android.os.Environment
 import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.wwdablu.soumya.simplypdf.document.DocumentMetadata
 import com.wwdablu.soumya.simplypdfsample.databinding.ActivityMainBinding
 
 
@@ -27,6 +29,8 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        binding.txtVersion.text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
 
         binding.btnTextTest.setOnClickListener {
             TestTextComposer(this)
@@ -44,8 +48,48 @@ class MainActivity : AppCompatActivity() {
             TestWithJson().testWithJson(this)
         }
 
+        binding.btnTestJsonPaper.setOnClickListener {
+            TestWithJson().testWithJsonAndSetup(this)
+        }
+
+        binding.btnTestShowcase.setOnClickListener {
+            TestShowcase(this)
+        }
+
+        binding.btnTestCustomConverters.setOnClickListener {
+            TestCustomConvert(this)
+        }
+
+        binding.btnTestStreamOutput.setOnClickListener {
+            TestStreamOutput(this)
+        }
+
+        binding.btnOpenLastPdf.setOnClickListener {
+            LastPdf.open(this)
+        }
+
         binding.btnTestPageSetup.setOnClickListener {
             TestPageSetup(this)
+        }
+
+        binding.btnTestLists.setOnClickListener {
+            TestLists(this)
+        }
+
+        binding.btnTestFonts.setOnClickListener {
+            TestFonts(this)
+        }
+
+        binding.btnTestShapes.setOnClickListener {
+            TestShapeComposer(this)
+        }
+
+        binding.btnTestUriOutput.setOnClickListener {
+            TestUriOutput(this)
+        }
+
+        binding.btnTestMetadata.setOnClickListener {
+            TestMetadata(this, readMetadataFields())
         }
 
         if (!hasPermission()) {
@@ -71,6 +115,24 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
+    }
+
+    /**
+     * Reads the metadata fields from the screen. Empty fields are left unset, and the keywords
+     * are split at commas.
+     */
+    private fun readMetadataFields() : DocumentMetadata {
+        fun text(field: AppCompatEditText) = field.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+
+        return DocumentMetadata(
+            title = text(binding.editMetadataTitle),
+            author = text(binding.editMetadataAuthor),
+            subject = text(binding.editMetadataSubject),
+            keywords = text(binding.editMetadataKeywords)
+                ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() },
+            creator = text(binding.editMetadataCreator),
+            producer = text(binding.editMetadataProducer)
+        )
     }
 
     private fun hasPermission() : Boolean {

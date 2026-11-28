@@ -4,12 +4,21 @@ plugins {
     id 'maven-publish'
 }
 
+// Version published for the library. Also compiled into BuildConfig.LIBRARY_VERSION, which is
+// used as the default Producer in the PDF metadata.
+ext.libraryVersion = '2.2.0'
+
 android {
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
         compileSdk 34
         minSdkVersion 23
         targetSdkVersion 34
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "String", "LIBRARY_VERSION", "\"${libraryVersion}\""
     }
 
     buildTypes {
@@ -40,8 +49,8 @@ dependencies {
     annotationProcessor 'com.github.bumptech.glide:compiler:4.12.0'
 
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'com.android.support.test:runner:1.0.2'
-    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
 }
 
 afterEvaluate {
@@ -51,7 +60,7 @@ afterEvaluate {
                 from components.release
                 groupId = "com.wwdablu.soumya"
                 artifactId = "simplypdf"
-                version = '2.1.0'
+                version = libraryVersion
             }
         }
     }

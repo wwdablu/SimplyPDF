@@ -68,24 +68,28 @@ class TestTableComposer(context: Context) : CommonActions(context) {
          * This will add a table with 2 equal width column and N rows
          */
         val halfWidth = simplyPdfDocument.usablePageWidth / 2
+
+        //Widths from percentages that add up to exactly the page width, so these rows end where
+        //the full width rows above end
+        val halves = simplyPdfDocument.table.resolveRowWidths(listOf(50, 50))
         LinkedList<Cell>().apply {
             textProperties.alignment = Layout.Alignment.ALIGN_NORMAL
-            add(TextCell("R1 C1", textProperties, halfWidth))
-            add(TextCell("R1 C2", textProperties, halfWidth))
+            add(TextCell("R1 C1", textProperties, halves[0]))
+            add(TextCell("R1 C2", textProperties, halves[1]))
             rows.add(this)
         }
 
         LinkedList<Cell>().apply {
             textProperties.alignment = Layout.Alignment.ALIGN_CENTER
-            add(TextCell("R2 C1", textProperties, halfWidth))
-            add(TextCell("R2 C2", textProperties, halfWidth))
+            add(TextCell("R2 C1", textProperties, halves[0]))
+            add(TextCell("R2 C2", textProperties, halves[1]))
             rows.add(this)
         }
 
         LinkedList<Cell>().apply {
             textProperties.alignment = Layout.Alignment.ALIGN_OPPOSITE
-            add(TextCell("R3 C1", textProperties, halfWidth))
-            add(TextCell("R3 C2", textProperties, halfWidth))
+            add(TextCell("R3 C1", textProperties, halves[0]))
+            add(TextCell("R3 C2", textProperties, halves[1]))
             rows.add(this)
         }
 
@@ -94,19 +98,21 @@ class TestTableComposer(context: Context) : CommonActions(context) {
         /*
          * This will add a table with 3 different width column and N rows
          */
+        val row4 = simplyPdfDocument.table.resolveRowWidths(listOf(50, 25, 25))
         LinkedList<Cell>().apply {
-            add(TextCell("R4 C1", textProperties, halfWidth))
-            add(TextCell("R4 C2", textProperties, halfWidth/2))
-            add(TextCell("R4 C3", textProperties, halfWidth/2))
+            add(TextCell("R4 C1", textProperties, row4[0]))
+            add(TextCell("R4 C2", textProperties, row4[1]))
+            add(TextCell("R4 C3", textProperties, row4[2]))
             rows.add(this)
         }
 
+        val row5 = simplyPdfDocument.table.resolveRowWidths(listOf(25, 50, 25))
         LinkedList<Cell>().apply {
-            add(TextCell("R5 C1", TextProperties(), halfWidth/2))
+            add(TextCell("R5 C1", TextProperties(), row5[0]))
             add(TextCell("R5 C2", TextProperties().apply {
-                alignment = Layout.Alignment.ALIGN_CENTER }, halfWidth))
+                alignment = Layout.Alignment.ALIGN_CENTER }, row5[1]))
             add(TextCell("R5 C3", TextProperties().apply {
-                alignment = Layout.Alignment.ALIGN_OPPOSITE }, halfWidth/2))
+                alignment = Layout.Alignment.ALIGN_OPPOSITE }, row5[2]))
             rows.add(this)
         }
 
@@ -280,7 +286,7 @@ class TestTableComposer(context: Context) : CommonActions(context) {
 
         //The table from the issue: columns 1, 3, 4 and 5 merged over three rows
         simplyPdfDocument.text.write("Merged cells with rowSpan (GitHub issue #47)", title)
-        val widths = listOf(16, 14, 9, 11, 11, 7, 11, 11, 10).map { simplyPdfDocument.usablePageWidth * it / 100 }
+        val widths = simplyPdfDocument.table.resolveRowWidths(listOf(16, 14, 9, 11, 11, 7, 11, 11, 10))
         val merged = setOf(0, 2, 3, 4)
         fun row(number: Int) = widths.indices
             .filter { number == 1 || it !in merged }

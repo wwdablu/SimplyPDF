@@ -52,19 +52,23 @@ class ResolveCellWidthTest {
 
     private fun resolveRow(vararg percents: Int) = document.table.resolveRowWidths(percents.toList())
 
+    /** Pixel position of an edge at [percent] of a row scaled to [scaleTo] percent. */
+    private fun edge(percent: Int, scaleTo: Int = 100) = pageWidth * percent / scaleTo
+
     @Test
     fun rowWithinHundredPercentKeepsItsPercentages() {
-        assertEquals(listOf(pageWidth * 30 / 100, pageWidth * 70 / 100), resolveRow(30, 70))
-        assertEquals(listOf(pageWidth * 25 / 100, pageWidth * 25 / 100), resolveRow(25, 25))
+        // Each width is the distance between two rounded edges
+        assertEquals(listOf(edge(30), edge(100) - edge(30)), resolveRow(30, 70))
+        assertEquals(listOf(edge(25), edge(50) - edge(25)), resolveRow(25, 25))
     }
 
     @Test
     fun rowAboveHundredPercentIsScaledToFitThePage() {
         val widths = resolveRow(60, 80)
 
-        assertEquals(pageWidth * 60 / 140, widths[0])
-        assertEquals(pageWidth * 80 / 140, widths[1])
-        assertEquals(pageWidth.toDouble(), widths.sum().toDouble(), 1.0)
+        assertEquals(edge(60, 140), widths[0])
+        assertEquals(edge(140, 140) - edge(60, 140), widths[1])
+        assertEquals("the row is exactly as wide as the page", pageWidth, widths.sum())
     }
 
     @Test
@@ -74,8 +78,8 @@ class ResolveCellWidthTest {
 
     @Test
     fun zeroAndNegativeCellsAreIgnoredAndDoNotCountTowardsTheTotal() {
-        assertEquals(listOf(pageWidth * 30 / 100, 0, pageWidth * 70 / 100), resolveRow(30, 0, 70))
-        assertEquals(listOf(0, pageWidth / 2, pageWidth / 2), resolveRow(-20, 100, 100))
+        assertEquals(listOf(edge(30), 0, edge(100) - edge(30)), resolveRow(30, 0, 70))
+        assertEquals(listOf(0, edge(100, 200), edge(200, 200) - edge(100, 200)), resolveRow(-20, 100, 100))
     }
 
     @Test

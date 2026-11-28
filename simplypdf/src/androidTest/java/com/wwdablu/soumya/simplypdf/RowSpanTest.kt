@@ -180,12 +180,16 @@ class RowSpanTest {
     fun jsonWidthsCountTheWidthTakenByMergedCells() {
         val pageWidth = document.usablePageWidth
 
-        // 50% taken by merged cells from above: 15 + 5 + 10 + 10 + 10 = 50, so nothing is scaled
-        assertEquals(listOf(15, 5, 10, 10, 10).map { pageWidth * it / 100 },
+        fun edge(percent: Int, scaleTo: Int = 100) = pageWidth * percent / scaleTo
+
+        // 50% taken by merged cells from above, at the start: 15 + 5 + 10 + 10 + 10 = 50, so
+        // nothing is scaled, and the cells' edges are at 65%, 70%, 80%, 90% and 100%
+        assertEquals(listOf(edge(65) - edge(50), edge(70) - edge(65), edge(80) - edge(70),
+            edge(90) - edge(80), edge(100) - edge(90)),
             document.table.resolveRowWidths(listOf(15, 5, 10, 10, 10), 50))
 
         // 50% taken and 40 + 40 more is 130%: the row is scaled to fit
-        assertEquals(listOf(pageWidth * 40 / 130, pageWidth * 40 / 130),
+        assertEquals(listOf(edge(90, 130) - edge(50, 130), edge(130, 130) - edge(90, 130)),
             document.table.resolveRowWidths(listOf(40, 40), 50))
     }
 

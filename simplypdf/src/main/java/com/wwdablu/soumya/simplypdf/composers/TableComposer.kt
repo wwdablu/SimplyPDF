@@ -287,7 +287,7 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
         }
 
         if (properties.drawBorder) {
-            borderPainter.color = Color.parseColor(properties.borderColor)
+            applyBorderPaint(properties)
             group.cells.forEach {
                 drawCellBorders(canvas, properties,
                     left + it.x, top + group.top(it), left + it.x + it.width, top + group.bottom(it),
@@ -381,7 +381,7 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
                             rowCellList: List<Cell>,
                             tableProperties: TableProperties) {
 
-        borderPainter.color = Color.parseColor(tableProperties.borderColor)
+        applyBorderPaint(tableProperties)
 
         canvas.save()
         canvas.translate(simplyPdfDocument.startMargin.toFloat() + xTranslate,
@@ -424,6 +424,17 @@ class TableComposer(simplyPdfDocument: SimplyPdfDocument) : GroupComposer(simply
         }
 
         canvas.restore()
+    }
+
+    /**
+     * Sets up the border paint. A border width of 0 draws hairlines, the thinnest line the output
+     * can show. A wider border is centered on the edges of the cells, so the cells do not move, and
+     * has square ends so that borders meet at the corners without a gap.
+     */
+    private fun applyBorderPaint(properties: TableProperties) {
+        borderPainter.color = Color.parseColor(properties.borderColor)
+        borderPainter.strokeWidth = properties.borderWidth.coerceAtLeast(0).toFloat()
+        borderPainter.strokeCap = if (properties.borderWidth > 0) Paint.Cap.SQUARE else Paint.Cap.BUTT
     }
 
     private fun TableProperties.hasBorder(flag: Int): Boolean = (borderStyle and flag) == flag

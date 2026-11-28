@@ -217,6 +217,15 @@ simplyPdfDocument.table.draw(listOf(
 Rows joined by merged cells are kept together on a page, and split across pages like a single row
 when they are taller than a page.
 
+*__Column widths__*:
+For rows that line up, take the widths from percentages with resolveRowWidths. The widths always add
+up to exactly the page width, and columns starting at the same percentage start at the same point in
+every row, so the borders of the table stay straight. Widths worked out by hand, such as
+usablePageWidth / 3 three times, can fall a point short of a full width row.
+~~~
+val widths = simplyPdfDocument.table.resolveRowWidths(listOf(30, 70))
+~~~
+
 *Note*: A cell with a width of 0 or less is ignored, and a row left without any cells is not drawn.
 A cell narrower than its xMargin on both sides has no room for its content, so it is drawn empty.
 
@@ -225,7 +234,7 @@ TableProperties are used to assign various properties that are associated with t
 | Method/Properties              | Usage         |
 | ------------------------------ |-------------|
 | borderColor                    | The color of the border lines used to draw the table |
-| borderWidth                    | The width of the border lines used to draw the table |
+| borderWidth                    | Thickness of the border lines. 0 (the default) draws hairlines; wider borders are centered on the cell edges, so cells keep their size |
 | drawBorder                     | Whether to draw the border or not |
 | borderStyle                    | Defines the process to draw border, like ALL, OUTER, INNER, HORIZONTAL and VERTICAL |
 | align                          | Align the entire table to the left or center |

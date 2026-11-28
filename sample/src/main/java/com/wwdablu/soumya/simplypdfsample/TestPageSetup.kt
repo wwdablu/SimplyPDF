@@ -148,16 +148,18 @@ class TestPageSetup(context: Context) : CommonActions(context) {
 
         tableRows.add(
             LinkedList<Cell>().apply {
-                add(TextCell("R2 C1", textProperties, simplyPdfDocument.usablePageWidth/2))
-                add(TextCell("R2 C2", textProperties, simplyPdfDocument.usablePageWidth/2))
+                val halves = simplyPdfDocument.table.resolveRowWidths(listOf(50, 50))
+                add(TextCell("R2 C1", textProperties, halves[0]))
+                add(TextCell("R2 C2", textProperties, halves[1]))
             }
         )
 
         tableRows.add(
             LinkedList<Cell>().apply {
-                add(TextCell("R3 C1", textProperties, simplyPdfDocument.usablePageWidth/3))
-                add(TextCell("R3 C2", textProperties, simplyPdfDocument.usablePageWidth/3))
-                add(TextCell("R3 C3", textProperties, simplyPdfDocument.usablePageWidth/3))
+                val thirds = simplyPdfDocument.table.resolveRowWidths(listOf(33, 34, 33))
+                add(TextCell("R3 C1", textProperties, thirds[0]))
+                add(TextCell("R3 C2", textProperties, thirds[1]))
+                add(TextCell("R3 C3", textProperties, thirds[2]))
             }
         )
 
